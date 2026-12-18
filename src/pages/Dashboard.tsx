@@ -2,12 +2,18 @@ import { useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { partners, requests, type RequestStatus } from "@/data"
 import {
+  coverageByRegion,
+  formatRegionList,
   openQueue,
   pluralize,
+  regionsWithoutFullService,
+  trainingByTier,
   requestSummary,
   withStatus,
   type StatusOverrides,
 } from "@/lib/dashboard"
+import CoverageChart from "@/pages/dashboard/CoverageChart"
+import TrainingProgress from "@/pages/dashboard/TrainingProgress"
 import PartnerTable from "@/pages/dashboard/PartnerTable"
 import RequestSheet from "@/pages/dashboard/RequestSheet"
 import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
@@ -25,6 +31,11 @@ const localDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 const partnerById = new Map(partners.map((p) => [p.id, p]))
+// Partner data doesn't change on this screen, so these are computed once.
+const coverage = coverageByRegion(partners)
+const coverageGaps = regionsWithoutFullService(coverage)
+const training = trainingByTier(partners)
+const fullyTrained = training.reduce((n, t) => n + t.complete, 0)
 
 /** Scrolls a section heading into view and moves keyboard focus to it. */
 function goTo(el: HTMLElement | null) {
@@ -41,6 +52,8 @@ export default function Dashboard() {
   const [filter, setFilter] = useState<QueueFilter>("All")
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const requestsHeading = useRef<HTMLHeadingElement>(null)
+  const coverageHeading = useRef<HTMLHeadingElement>(null)
+  const trainingHeading = useRef<HTMLHeadingElement>(null)
   // The last request opened, so focus can go back to its row when the panel closes.
   const lastOpenedId = useRef<string | null>(null)
 
@@ -84,6 +97,20 @@ export default function Dashboard() {
           : `Oldest sent ${pluralize(summary.oldestWaitingDays, "day")} ago`,
       onSelect: () => showRequests("Waiting on agency"),
     },
+    {
+      key: "trained",
+      label: "Partners fully trained",
+      value: fullyTrained,
+      context: `${fullyTrained} of ${partners.length}`,
+      onSelect: () => goTo(trainingHeading.current),
+    },
+    {
+      key: "gaps",
+      label: "Regions with no Full-service partner",
+      value: coverageGaps.length,
+      context: coverageGaps.length ? formatRegionList(coverageGaps) : "Every region has one",
+      onSelect: () => goTo(coverageHeading.current),
+    },
   ]
 
   return (
@@ -118,7 +145,10 @@ export default function Dashboard() {
           onOpen={openRequest}
           now={now}
         />
-        <div className="flex min-w-0 flex-col gap-8">{/* Coverage and training: next step */}</div>
+        <div className="flex min-w-0 flex-col gap-8">
+          <CoverageChart ref={coverageHeading} coverage={coverage} gaps={coverageGaps} />
+          <TrainingProgress ref={trainingHeading} training={training} />
+        </div>
       </div>
 
       <PartnerTable now={now} />
