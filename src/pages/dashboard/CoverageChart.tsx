@@ -23,6 +23,8 @@ const config = {
   host: { label: "Host", color: "var(--chart-3)" },
 } satisfies ChartConfig
 
+const LEGEND_ORDER = TIERS.map((t) => TIER_KEY[t])
+
 interface Props {
   coverage: RegionCoverage[]
   gaps: Region[]
@@ -77,7 +79,12 @@ const CoverageChart = forwardRef<HTMLHeadingElement, Props>(function CoverageCha
                   cursor={false}
                   content={<ChartTooltipContent labelFormatter={(l) => `Region ${String(l).slice(1)}`} />}
                 />
-                <ChartLegend content={<ChartLegendContent />} verticalAlign="top" />
+                <ChartLegend
+                  content={<ChartLegendContent />}
+                  verticalAlign="top"
+                  // Same order as the stacked segments, not alphabetical.
+                  itemSorter={(item) => LEGEND_ORDER.indexOf(String(item.dataKey))}
+                />
                 {TIERS.map((t, i) => {
                   const key = TIER_KEY[t]
                   const last = i === TIERS.length - 1
@@ -128,7 +135,7 @@ const CoverageChart = forwardRef<HTMLHeadingElement, Props>(function CoverageCha
           {/* Always in the accessibility tree; shown on screen on request. */}
           <table
             id="coverage-table"
-            className={cn("w-full text-sm tabular-nums", !showTable && "sr-only")}
+            className={cn("text-sm tabular-nums", showTable ? "w-full" : "sr-only")}
           >
             <caption className="sr-only">Partners per region, by tier</caption>
             <thead>

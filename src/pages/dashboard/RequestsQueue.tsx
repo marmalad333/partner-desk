@@ -60,9 +60,9 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
       </h2>
 
       <Tabs value={filter} onValueChange={(v) => onFilterChange(v as QueueFilter)}>
-        <TabsList aria-label="Filter requests by status" className="h-auto flex-wrap">
+        <TabsList aria-label="Filter requests by status" className="flex-wrap group-data-horizontal/tabs:h-auto">
           {FILTERS.map((f) => (
-            <TabsTrigger key={f} value={f} className="tabular-nums">
+            <TabsTrigger key={f} value={f} className="h-7 tabular-nums">
               {f === "All" ? "All open" : f} ({count(f)})
             </TabsTrigger>
           ))}
@@ -109,7 +109,7 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
                       onClick={() => onOpen(r.id)}
                       className="cursor-pointer"
                     >
-                      <TableCell className={`${cellClass} max-w-0 w-[40%]`}>
+                      <TableCell className={`${cellClass} w-[40%] max-w-0 min-w-44`}>
                         <Button
                           variant="link"
                           className="h-auto max-w-full justify-start truncate p-0 font-medium text-foreground"

@@ -46,10 +46,13 @@ export default function RequestSheet({ request, partner, onOpenChange, onSetStat
       }}
     >
       <SheetContent
-        className="w-full overflow-y-auto sm:max-w-md"
+        className="w-full overflow-y-auto outline-none sm:max-w-md"
         // Clicking another request row should switch the panel, not close it.
-        onOpenAutoFocus={() => {
+        // Land on the panel itself, not on the first action button.
+        onOpenAutoFocus={(e) => {
           closedFromOutside.current = false
+          e.preventDefault()
+          ;(e.currentTarget as HTMLElement | null)?.focus()
         }}
         onInteractOutside={(e) => {
           const target = e.target as HTMLElement | null
