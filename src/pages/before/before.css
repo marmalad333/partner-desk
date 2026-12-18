@@ -1,0 +1,230 @@
+/* Scoped styles for /before only. Every selector starts with .ss-root.
+   Plain CSS (not in a layer) so it wins over Tailwind's base reset. */
+
+.ss-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #222;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+
+.ss-root * {
+  border-color: #d4d4d4;
+}
+
+.ss-root .ss-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 10px;
+  background: #3a3a3a;
+  color: #f2f2f2;
+  font-size: 11px;
+}
+
+.ss-root .ss-banner a {
+  color: #f2f2f2;
+  text-decoration: underline;
+}
+
+.ss-root .ss-titlebar {
+  padding: 6px 10px 2px;
+  background: #f6f6f6;
+  border-bottom: 1px solid #d4d4d4;
+}
+
+.ss-root .ss-filename {
+  font-size: 15px;
+}
+
+.ss-root .ss-menu {
+  display: flex;
+  gap: 14px;
+  padding: 4px 0 2px;
+  color: #444;
+  font-size: 12px;
+}
+
+.ss-root .ss-formula {
+  display: flex;
+  align-items: stretch;
+  height: 24px;
+  border-bottom: 1px solid #c8c8c8;
+  background: #fff;
+}
+
+.ss-root .ss-namebox {
+  display: flex;
+  align-items: center;
+  width: 72px;
+  padding: 0 6px;
+  border-right: 1px solid #c8c8c8;
+}
+
+.ss-root .ss-fx {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  color: #777;
+  font-style: italic;
+  border-right: 1px solid #c8c8c8;
+}
+
+.ss-root .ss-formula-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+.ss-root .ss-formula-input:focus {
+  outline: 2px solid #1a5fb4;
+  outline-offset: -2px;
+}
+
+.ss-root .ss-grid-scroll {
+  flex: 1;
+  overflow: auto;
+  background: #fff;
+}
+
+.ss-root .ss-grid-scroll:focus {
+  outline: none;
+}
+
+.ss-root .ss-grid-scroll:focus-visible .ss-selected {
+  outline-width: 3px;
+}
+
+.ss-root .ss-grid {
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: max-content;
+}
+
+.ss-root .ss-grid th,
+.ss-root .ss-grid td {
+  height: 20px;
+  padding: 0 3px;
+  border: 1px solid #e0e0e0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  font-weight: normal;
+  text-align: left;
+  line-height: 18px;
+}
+
+.ss-root .ss-colhead,
+.ss-root .ss-corner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f1f1f1;
+  color: #555;
+  text-align: center !important;
+  border-color: #cfcfcf !important;
+}
+
+.ss-root .ss-corner {
+  left: 0;
+  z-index: 3;
+}
+
+.ss-root .ss-rowhead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #f1f1f1;
+  color: #555;
+  text-align: center !important;
+  border-color: #cfcfcf !important;
+}
+
+.ss-root .ss-head-active {
+  background: #dcdcdc;
+  color: #111;
+  font-weight: bold !important;
+}
+
+.ss-root .ss-cell {
+  cursor: cell;
+  max-width: 0;
+}
+
+.ss-root .ss-selected {
+  outline: 2px solid #1a5fb4;
+  outline-offset: -2px;
+}
+
+.ss-root .ss-row-title td {
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.ss-root .ss-row-header td {
+  font-weight: bold;
+  background: #ececec;
+}
+
+.ss-root .ss-row-yellow td {
+  background: #fff59d;
+}
+
+.ss-root .ss-row-red td {
+  background: #f8c4c4;
+}
+
+.ss-root .ss-row-green td {
+  background: #c8ebc4;
+}
+
+.ss-root .ss-row-strike td {
+  text-decoration: line-through;
+  color: #777;
+}
+
+.ss-root .ss-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 8px;
+  background: #e8e8e8;
+  border-top: 1px solid #c8c8c8;
+  overflow-x: auto;
+}
+
+.ss-root .ss-tab {
+  padding: 5px 14px;
+  border: 1px solid transparent;
+  border-top: 0;
+  background: transparent;
+  font: inherit;
+  color: #444;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ss-root .ss-tab:hover {
+  background: #dedede;
+}
+
+.ss-root .ss-tab:focus-visible {
+  outline: 2px solid #1a5fb4;
+  outline-offset: -2px;
+}
+
+.ss-root .ss-tab-active {
+  background: #fff;
+  border-color: #c8c8c8;
+  color: #1a5fb4;
+  font-weight: bold;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
