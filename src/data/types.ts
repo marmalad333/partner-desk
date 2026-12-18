@@ -13,7 +13,8 @@ export type RequestType = (typeof REQUEST_TYPES)[number]
 export const REQUEST_STATUSES = ["New", "In progress", "Waiting on agency", "Closed"] as const
 export type RequestStatus = (typeof REQUEST_STATUSES)[number]
 
-export type Region = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+export const REGIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
+export type Region = (typeof REGIONS)[number]
 
 export interface PartnerContact {
   name: string
