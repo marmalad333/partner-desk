@@ -1,8 +1,17 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { requests } from "@/data"
-import { pluralize, requestSummary, withStatus, type StatusOverrides } from "@/lib/dashboard"
+import { partners, requests, type RequestStatus } from "@/data"
+import {
+  openQueue,
+  pluralize,
+  requestSummary,
+  withStatus,
+  type StatusOverrides,
+} from "@/lib/dashboard"
 import PartnerTable from "@/pages/dashboard/PartnerTable"
+import RequestSheet from "@/pages/dashboard/RequestSheet"
+import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
+import SummaryCards, { type SummaryItem } from "@/pages/dashboard/SummaryCards"
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -15,13 +24,67 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const localDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
+const partnerById = new Map(partners.map((p) => [p.id, p]))
+
+/** Scrolls a section heading into view and moves keyboard focus to it. */
+function goTo(el: HTMLElement | null) {
+  if (!el) return
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  el.focus({ preventScroll: true })
+  el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
+}
+
 export default function Dashboard() {
   // "Now" is fixed for the life of the page so relative dates don't shift between renders.
   const [now] = useState(() => new Date())
-  const [overrides] = useState<StatusOverrides>({})
+  const [overrides, setOverrides] = useState<StatusOverrides>({})
+  const [filter, setFilter] = useState<QueueFilter>("All")
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const requestsHeading = useRef<HTMLHeadingElement>(null)
+  // The last request opened, so focus can go back to its row when the panel closes.
+  const lastOpenedId = useRef<string | null>(null)
+
+  function openRequest(id: string) {
+    lastOpenedId.current = id
+    setSelectedId(id)
+  }
 
   const liveRequests = useMemo(() => withStatus(requests, overrides), [overrides])
   const summary = useMemo(() => requestSummary(liveRequests, now), [liveRequests, now])
+  const queue = useMemo(() => openQueue(liveRequests), [liveRequests])
+
+  const selected = liveRequests.find((r) => r.id === selectedId) ?? null
+  const selectedPartner = selected ? (partnerById.get(selected.partnerId) ?? null) : null
+
+  function setStatus(id: string, status: RequestStatus) {
+    setOverrides((o) => ({ ...o, [id]: status }))
+  }
+
+  function showRequests(f: QueueFilter) {
+    setFilter(f)
+    goTo(requestsHeading.current)
+  }
+
+  const waiting = summary.byStatus["Waiting on agency"]
+  const cards: SummaryItem[] = [
+    {
+      key: "new",
+      label: "New requests",
+      value: summary.byStatus.New,
+      context: `${summary.newToday} came in today`,
+      onSelect: () => showRequests("New"),
+    },
+    {
+      key: "waiting",
+      label: "Waiting on agency",
+      value: waiting,
+      context:
+        summary.oldestWaitingDays === null
+          ? "Nothing waiting"
+          : `Oldest sent ${pluralize(summary.oldestWaitingDays, "day")} ago`,
+      onSelect: () => showRequests("Waiting on agency"),
+    },
+  ]
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6">
@@ -36,13 +99,43 @@ export default function Dashboard() {
         <p className="mt-1 text-sm text-muted-foreground">
           <time dateTime={localDate(now)}>{dateFormat.format(now)}</time>
         </p>
-        <p className="mt-3 tabular-nums" aria-live="polite">
-          {pluralize(summary.newToday, "new request")} today ·{" "}
-          {summary.byStatus["Waiting on agency"]} waiting on the agency
+        <p className="mt-3 tabular-nums">
+          {pluralize(summary.newToday, "new request")} today · {waiting} waiting on the agency
         </p>
       </header>
 
+      <SummaryCards items={cards} />
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <RequestsQueue
+          ref={requestsHeading}
+          queue={queue}
+          summary={summary}
+          partnerName={(id) => partnerById.get(id)?.name ?? "Unknown partner"}
+          filter={filter}
+          onFilterChange={setFilter}
+          selectedId={selectedId}
+          onOpen={openRequest}
+          now={now}
+        />
+        <div className="flex min-w-0 flex-col gap-8">{/* Coverage and training: next step */}</div>
+      </div>
+
       <PartnerTable now={now} />
+
+      <RequestSheet
+        request={selected}
+        partner={selectedPartner}
+        onOpenChange={(open) => !open && setSelectedId(null)}
+        onSetStatus={setStatus}
+        onReturnFocus={() => {
+          // The row may have left the current filter after a status change; fall back to the heading.
+          const id = lastOpenedId.current
+          const button = id ? document.getElementById(requestButtonId(id)) : null
+          ;(button ?? requestsHeading.current)?.focus()
+        }}
+        now={now}
+      />
     </main>
   )
 }
