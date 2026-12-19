@@ -103,7 +103,7 @@ export default function Dashboard() {
       key: "trained",
       label: "Partners fully trained",
       value: fullyTrained,
-      context: `${fullyTrained} of ${partners.length}`,
+      context: `of ${partners.length} partners`,
       onSelect: () => goTo(trainingHeading.current),
     },
     {

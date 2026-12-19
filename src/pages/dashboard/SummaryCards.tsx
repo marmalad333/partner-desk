@@ -28,7 +28,7 @@ function SummaryCard({ item }: { item: SummaryItem }) {
   return (
     // The button stretches over the whole card (after:inset-0), so the card is one click target
     // and one tab stop, while the number and context stay outside the button's name.
-    <Card className="relative w-full transition-colors hover:bg-muted/50 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+    <Card size="sm" className="relative w-full gap-1 transition-colors hover:bg-muted/50 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
       <CardHeader>
         <CardTitle>
           <button
@@ -41,8 +41,9 @@ function SummaryCard({ item }: { item: SummaryItem }) {
           </button>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <p id={`${id}-value`} className="text-3xl font-semibold tracking-tight tabular-nums">
+      {/* Number and context share one line to keep the cards short. */}
+      <CardContent className="flex flex-wrap items-baseline gap-x-2">
+        <p id={`${id}-value`} className="text-2xl font-semibold tracking-tight tabular-nums">
           {item.value}
         </p>
         <p id={`${id}-context`} className="text-sm text-muted-foreground tabular-nums">
