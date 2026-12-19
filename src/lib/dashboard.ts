@@ -93,12 +93,12 @@ export function trainingByTier(partners: readonly Partner[]): TierTraining[] {
   })
 }
 
-/** "Region 2", "Regions 2 and 3", "Regions 2, 3, and 5". */
+/** "Region 2", "Region 2 and Region 3", "Region 2, Region 3, and Region 5". */
 export function formatRegionList(regions: readonly Region[]): string {
-  if (regions.length === 0) return "None"
-  if (regions.length === 1) return `Region ${regions[0]}`
-  if (regions.length === 2) return `Regions ${regions[0]} and ${regions[1]}`
-  return `Regions ${regions.slice(0, -1).join(", ")}, and ${regions[regions.length - 1]}`
+  const names = regions.map((r) => `Region ${r}`)
+  if (names.length === 0) return "None"
+  if (names.length <= 2) return names.join(" and ")
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`
 }
 
 export function pluralize(n: number, one: string, many = `${one}s`): string {

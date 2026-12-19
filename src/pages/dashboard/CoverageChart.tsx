@@ -36,7 +36,7 @@ const CoverageChart = forwardRef<HTMLHeadingElement, Props>(function CoverageCha
 ) {
   const [showTable, setShowTable] = useState(false)
   const data = coverage.map((c) => ({
-    label: `R${c.region}`,
+    label: c.label,
     total: c.total,
     ...Object.fromEntries(TIERS.map((t) => [TIER_KEY[t], c[t]])),
   }))
@@ -71,13 +71,13 @@ const CoverageChart = forwardRef<HTMLHeadingElement, Props>(function CoverageCha
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  width={32}
+                  width={76}
                   interval={0}
                 />
                 <XAxis type="number" hide allowDecimals={false} />
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent labelFormatter={(l) => `Region ${String(l).slice(1)}`} />}
+                  content={<ChartTooltipContent />}
                 />
                 <ChartLegend
                   content={<ChartLegendContent />}
