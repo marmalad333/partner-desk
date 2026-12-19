@@ -104,3 +104,11 @@ export function formatRegionList(regions: readonly Region[]): string {
 export function pluralize(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`
 }
+
+/** "Good morning" before noon, "Good afternoon" until 6 p.m., then "Good evening". */
+export function greeting(now: Date): string {
+  const h = now.getHours()
+  if (h < 12) return "Good morning"
+  if (h < 18) return "Good afternoon"
+  return "Good evening"
+}

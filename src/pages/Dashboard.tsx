@@ -4,6 +4,7 @@ import { partners, requests, type RequestStatus } from "@/data"
 import {
   coverageByRegion,
   formatRegionList,
+  greeting,
   openQueue,
   pluralize,
   regionsWithoutFullService,
@@ -18,6 +19,7 @@ import PartnerTable from "@/pages/dashboard/PartnerTable"
 import RequestSheet from "@/pages/dashboard/RequestSheet"
 import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
 import SummaryCards, { type SummaryItem } from "@/pages/dashboard/SummaryCards"
+import { Badge } from "@/components/ui/badge"
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -114,58 +116,68 @@ export default function Dashboard() {
   ]
 
   return (
-    <main className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6">
-      <header>
-        <Link
-          to="/"
-          className="rounded-sm text-sm text-muted-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          ← Back
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Good morning</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          <time dateTime={localDate(now)}>{dateFormat.format(now)}</time>
-        </p>
-        <p className="mt-3 tabular-nums">
-          {pluralize(summary.newToday, "new request")} today · {waiting} waiting on the agency
-        </p>
+    <>
+      <header className="border-b">
+        <div className="mx-auto flex h-12 max-w-7xl items-center justify-between gap-4 px-4">
+          <Link
+            to="/"
+            className="rounded-sm text-sm font-semibold tracking-tight outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Partner Desk
+          </Link>
+          <Badge variant="outline" className="text-muted-foreground">
+            Fictional data
+          </Badge>
+        </div>
       </header>
 
-      <SummaryCards items={cards} />
+      <main className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{greeting(now)}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            <time dateTime={localDate(now)}>{dateFormat.format(now)}</time>
+          </p>
+          <p className="mt-3 tabular-nums">
+            {pluralize(summary.newToday, "new request")} today · {waiting} waiting on the agency
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <RequestsQueue
-          ref={requestsHeading}
-          queue={queue}
-          summary={summary}
-          partnerName={(id) => partnerById.get(id)?.name ?? "Unknown partner"}
-          filter={filter}
-          onFilterChange={setFilter}
-          selectedId={selectedId}
-          onOpen={openRequest}
+        <SummaryCards items={cards} />
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <RequestsQueue
+            ref={requestsHeading}
+            queue={queue}
+            summary={summary}
+            partnerName={(id) => partnerById.get(id)?.name ?? "Unknown partner"}
+            filter={filter}
+            onFilterChange={setFilter}
+            selectedId={selectedId}
+            onOpen={openRequest}
+            now={now}
+          />
+          <div className="flex min-w-0 flex-col gap-8">
+            <CoverageChart ref={coverageHeading} coverage={coverage} gaps={coverageGaps} />
+            <TrainingProgress ref={trainingHeading} training={training} />
+          </div>
+        </div>
+
+        <PartnerTable now={now} />
+
+        <RequestSheet
+          request={selected}
+          partner={selectedPartner}
+          onOpenChange={(open) => !open && setSelectedId(null)}
+          onSetStatus={setStatus}
+          onReturnFocus={() => {
+            // The row may have left the current filter after a status change; fall back to the heading.
+            const id = lastOpenedId.current
+            const button = id ? document.getElementById(requestButtonId(id)) : null
+            ;(button ?? requestsHeading.current)?.focus()
+          }}
           now={now}
         />
-        <div className="flex min-w-0 flex-col gap-8">
-          <CoverageChart ref={coverageHeading} coverage={coverage} gaps={coverageGaps} />
-          <TrainingProgress ref={trainingHeading} training={training} />
-        </div>
-      </div>
-
-      <PartnerTable now={now} />
-
-      <RequestSheet
-        request={selected}
-        partner={selectedPartner}
-        onOpenChange={(open) => !open && setSelectedId(null)}
-        onSetStatus={setStatus}
-        onReturnFocus={() => {
-          // The row may have left the current filter after a status change; fall back to the heading.
-          const id = lastOpenedId.current
-          const button = id ? document.getElementById(requestButtonId(id)) : null
-          ;(button ?? requestsHeading.current)?.focus()
-        }}
-        now={now}
-      />
-    </main>
+      </main>
+    </>
   )
 }
