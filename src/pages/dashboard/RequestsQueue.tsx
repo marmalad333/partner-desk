@@ -59,7 +59,13 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
         Requests
       </h2>
 
-      <Tabs value={filter} onValueChange={(v) => onFilterChange(v as QueueFilter)}>
+      {/* On wide screens the table takes no height of its own (h-0) and grows to fill the
+          column, so the right column sets the row height and both columns end together. */}
+      <Tabs
+        value={filter}
+        onValueChange={(v) => onFilterChange(v as QueueFilter)}
+        className="lg:min-h-0 lg:flex-1"
+      >
         <TabsList aria-label="Filter requests by status" className="flex-wrap group-data-horizontal/tabs:h-auto">
           {FILTERS.map((f) => (
             <TabsTrigger key={f} value={f} className="h-7 tabular-nums">
@@ -69,14 +75,14 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
         </TabsList>
 
         {/* Only the active filter's panel exists; the table inside it is what the tabs filter. */}
-        <TabsContent value={filter} tabIndex={-1}>
+        <TabsContent value={filter} tabIndex={-1} className="flex min-h-0 flex-col">
           <Table
             containerProps={{
               tabIndex: 0,
               role: "region",
               "aria-label": "Open requests table",
               className:
-                "max-h-[28rem] overflow-auto rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "max-h-[28rem] overflow-auto rounded-lg border lg:h-0 lg:max-h-none lg:min-h-80 lg:grow lg:basis-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
             }}
             className="border-separate border-spacing-0 tabular-nums"
           >
