@@ -1,11 +1,10 @@
 import { useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { TIERS, partners, requests, type RequestStatus } from "@/data"
+import { partners, requests, type RequestStatus } from "@/data"
 import {
   coverageByRegion,
   formatRegionList,
   openQueue,
-  overdueSummary,
   pluralize,
   regionsWithoutFullService,
   trainingByTier,
@@ -16,7 +15,6 @@ import {
 import CoverageChart from "@/pages/dashboard/CoverageChart"
 import TrainingProgress from "@/pages/dashboard/TrainingProgress"
 import PartnerTable from "@/pages/dashboard/PartnerTable"
-import type { PartnerView } from "@/lib/partner-table"
 import RequestSheet from "@/pages/dashboard/RequestSheet"
 import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
 import SummaryCards, { type SummaryItem } from "@/pages/dashboard/SummaryCards"
@@ -53,9 +51,7 @@ export default function Dashboard() {
   const [overrides, setOverrides] = useState<StatusOverrides>({})
   const [filter, setFilter] = useState<QueueFilter>("All")
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [partnerView, setPartnerView] = useState<PartnerView>("All partners")
   const requestsHeading = useRef<HTMLHeadingElement>(null)
-  const partnersHeading = useRef<HTMLHeadingElement>(null)
   const coverageHeading = useRef<HTMLHeadingElement>(null)
   const trainingHeading = useRef<HTMLHeadingElement>(null)
   // The last request opened, so focus can go back to its row when the panel closes.
@@ -69,7 +65,6 @@ export default function Dashboard() {
   const liveRequests = useMemo(() => withStatus(requests, overrides), [overrides])
   const summary = useMemo(() => requestSummary(liveRequests, now), [liveRequests, now])
   const queue = useMemo(() => openQueue(liveRequests), [liveRequests])
-  const overdue = useMemo(() => overdueSummary(partners, now), [now])
 
   const selected = liveRequests.find((r) => r.id === selectedId) ?? null
   const selectedPartner = selected ? (partnerById.get(selected.partnerId) ?? null) : null
@@ -91,16 +86,6 @@ export default function Dashboard() {
       value: summary.byStatus.New,
       context: `${summary.newToday} came in today`,
       onSelect: () => showRequests("New"),
-    },
-    {
-      key: "overdue",
-      label: "Overdue for check-in",
-      value: overdue.total,
-      context: TIERS.map((t) => `${overdue.byTier[t]} ${t}`).join(" · "),
-      onSelect: () => {
-        setPartnerView("Overdue for check-in")
-        goTo(partnersHeading.current)
-      },
     },
     {
       key: "waiting",
@@ -166,12 +151,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <PartnerTable
-        ref={partnersHeading}
-        now={now}
-        view={partnerView}
-        onViewChange={setPartnerView}
-      />
+      <PartnerTable now={now} />
 
       <RequestSheet
         request={selected}

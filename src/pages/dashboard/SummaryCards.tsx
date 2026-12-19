@@ -12,7 +12,7 @@ export interface SummaryItem {
 export default function SummaryCards({ items }: { items: SummaryItem[] }) {
   return (
     <section aria-label="Summary">
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (
           <li key={item.key} className="flex">
             <SummaryCard item={item} />
@@ -30,8 +30,7 @@ function SummaryCard({ item }: { item: SummaryItem }) {
     // and one tab stop, while the number and context stay outside the button's name.
     <Card className="relative w-full transition-colors hover:bg-muted/50 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
       <CardHeader>
-        {/* Room for a two-line label, so the numbers line up across cards. */}
-        <CardTitle className="lg:min-h-10">
+        <CardTitle>
           <button
             type="button"
             onClick={item.onSelect}

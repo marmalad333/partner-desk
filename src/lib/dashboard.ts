@@ -1,6 +1,5 @@
 import {
   REGIONS,
-  isOverdue,
   TIERS,
   type Partner,
   type PartnerRequest,
@@ -104,18 +103,4 @@ export function formatRegionList(regions: readonly Region[]): string {
 
 export function pluralize(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`
-}
-
-export interface OverdueSummary {
-  total: number
-  byTier: Record<Tier, number>
-}
-
-/** Partners past their tier's check-in cadence (src/config), counted by tier. */
-export function overdueSummary(partners: readonly Partner[], now: Date): OverdueSummary {
-  const overdue = partners.filter((p) => isOverdue(p, now))
-  const byTier = Object.fromEntries(
-    TIERS.map((t) => [t, overdue.filter((p) => p.tier === t).length]),
-  ) as Record<Tier, number>
-  return { total: overdue.length, byTier }
 }
