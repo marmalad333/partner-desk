@@ -148,26 +148,56 @@
     @apply font-sans;
     }
 }
-/* Leaflet: the partner pin and focus ring use theme tokens. */
-@layer components {
-  .leaflet-container .partner-pin {
-    fill: var(--primary);
-    fill-opacity: 1;
-    stroke: var(--card);
-    stroke-width: 3;
-  }
-  .leaflet-container {
-    font-family: var(--font-sans);
-  }
-  /* A light, quiet basemap: only the tiles are filtered, never the pin or the controls. */
-  .partner-map .leaflet-tile-pane {
-    filter: grayscale(0.85) brightness(1.05) contrast(0.9);
-  }
-  .leaflet-container .leaflet-control-attribution a {
-    color: var(--link);
-  }
-  .leaflet-container:focus-visible {
-    outline: 3px solid var(--ring);
-    outline-offset: -3px;
-  }
+
+/* Leaflet: pins, attribution, and focus ring use theme tokens. Not in a layer: Leaflet's own
+   stylesheet is unlayered and would otherwise win. */
+.leaflet-container .partner-pin {
+  fill: var(--primary);
+  fill-opacity: 1;
+  stroke: var(--card);
+  stroke-width: 3;
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+/* A light, quiet basemap: only the tiles are filtered, never the pin or the controls. */
+.partner-map .leaflet-tile-pane {
+  filter: grayscale(0.85) brightness(1.05) contrast(0.9);
+}
+/* Host finder pins: shape and number carry meaning, not color. */
+.leaflet-container .requester-pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--card);
+  border-radius: 3px;
+  background: var(--foreground);
+  box-shadow: var(--shadow-card);
+}
+.leaflet-container .host-pin {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--primary);
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--primary);
+  font: 600 12px/1 var(--font-sans);
+  box-shadow: var(--shadow-card);
+}
+.leaflet-container .host-pin.is-selected {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  outline: 3px solid var(--card);
+  outline-offset: 0;
+  transform: scale(1.15);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--link);
+}
+.leaflet-container:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
 }

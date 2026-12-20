@@ -10,6 +10,7 @@ import LogActivityPanel from "@/pages/partners/actions/LogActivityPanel"
 import PartnerSummary, { linkClass } from "@/pages/requests/PartnerSummary"
 import StatusActions from "@/pages/requests/StatusActions"
 import TrainingSection from "@/pages/requests/TrainingSection"
+import EventSection from "@/pages/requests/EventSection"
 import type { ListReturnState, RequestNavState } from "@/pages/requests/navigation"
 import { useCrm } from "@/state/crm"
 
@@ -104,6 +105,7 @@ export default function RequestView() {
             <p className="text-base text-pretty">{request.description}</p>
           </ProfileCard>
           {request.type === "Training" && <TrainingSection partner={partner} request={request} />}
+          {request.type === "Event support" && <EventSection partner={partner} request={request} now={now} />}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">

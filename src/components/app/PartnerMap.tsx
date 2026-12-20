@@ -2,12 +2,7 @@ import { useCallback } from "react"
 import { CircleMarker, MapContainer, TileLayer } from "react-leaflet"
 import type { Map as LeafletMap } from "leaflet"
 import "leaflet/dist/leaflet.css"
-
-// Standard OpenStreetMap tiles, lightened with a CSS filter (see .partner-map in index.css).
-// CARTO's light basemap now needs an API key; a keyed light style (e.g. Stadia, MapTiler) can
-// replace this URL later. OSM tiles are fine for a low-traffic prototype under their usage policy.
-const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+import { TILE_ATTRIBUTION, TILE_MAX_ZOOM, TILE_URL } from "@/lib/map-tiles"
 
 interface Props {
   lat: number
@@ -42,7 +37,7 @@ export default function PartnerMap({ lat, lng, label }: Props) {
         scrollWheelZoom={false}
         className="h-56 w-full"
       >
-        <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} />
+        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={TILE_MAX_ZOOM} />
         <CircleMarker center={[lat, lng]} radius={8} className="partner-pin" />
       </MapContainer>
     </div>
