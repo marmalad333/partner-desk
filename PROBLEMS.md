@@ -5,4 +5,4 @@
 3. Coverage gaps are invisible. Without one view of the network, you can't see which parts of the state have no partner who can give hands-on claim help.
 4. Training status is a guess. Who finished, who stalled, and who never started lives in a separate system or someone's memory.
 5. Matching a need to the right partner depends on who you know. Finding a nearby partner with space, computers, or the right languages means asking around.
-   Now addressed: 'Find a host' matches event requests to nearby partners with space or computers.
+   Now addressed: 'Find a host' matches event requests to nearby Host partners with event space big enough for the expected attendance.
