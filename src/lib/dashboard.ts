@@ -1,6 +1,7 @@
 import {
   REGIONS,
   TIERS,
+  daysOverdue,
   type Partner,
   type PartnerRequest,
   type Region,
@@ -56,6 +57,18 @@ export function requestSummary(requests: readonly PartnerRequest[], now: Date): 
     newToday: open.filter((r) => r.status === "New" && daysOld(r) === 0).length,
     oldestWaitingDays: waitingAges.length ? Math.max(...waitingAges) : null,
   }
+}
+
+export interface OverdueSummary {
+  /** Partners whose last contact is older than their tier's check-in cadence. */
+  count: number
+  /** Days past cadence for the most overdue partner; null if none are overdue. */
+  mostDaysOverdue: number | null
+}
+
+export function overdueSummary(partners: readonly Partner[], now: Date): OverdueSummary {
+  const overdue = partners.map((p) => daysOverdue(p, now)).filter((d) => d > 0)
+  return { count: overdue.length, mostDaysOverdue: overdue.length ? Math.max(...overdue) : null }
 }
 
 export type RegionCoverage = { region: Region; label: string; total: number } & Record<Tier, number>

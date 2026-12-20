@@ -1,10 +1,12 @@
 import {
   TIERS,
   TRAINING_STATUSES,
+  daysOverdue,
   daysSinceContact,
   openRequestCount,
   type ContactMethod,
   type Partner,
+  type PartnerRequest,
   type Tier,
   type TrainingStatus,
 } from "@/data"
@@ -13,6 +15,8 @@ import {
 export interface PartnerRow {
   partner: Partner
   daysSince: number
+  /** Days past the tier's check-in cadence; 0 when not overdue. */
+  daysOverdue: number
   openRequests: number
 }
 
@@ -21,6 +25,7 @@ export const SORT_KEYS = [
   "tier",
   "region",
   "lastContact",
+  "daysOverdue",
   "training",
   "openRequests",
   "languages",
@@ -32,12 +37,47 @@ export interface SortState {
   dir: SortDir
 }
 
-export function toRows(partners: readonly Partner[], now: Date): PartnerRow[] {
+/** Pass `requests` (from useCrm) so open request counts follow on-screen status changes. */
+export function toRows(
+  partners: readonly Partner[],
+  now: Date,
+  requests?: readonly PartnerRequest[],
+): PartnerRow[] {
   return partners.map((partner) => ({
     partner,
     daysSince: daysSinceContact(partner, now),
-    openRequests: openRequestCount(partner.id),
+    daysOverdue: daysOverdue(partner, now),
+    openRequests: openRequestCount(partner.id, requests),
   }))
+}
+
+// ---- Views (tabs on /partners) -----------------------------------------------
+
+export const PARTNER_VIEWS = ["all", "overdue", "requests"] as const
+export type PartnerView = (typeof PARTNER_VIEWS)[number]
+
+export const PARTNER_VIEW_LABELS: Record<PartnerView, string> = {
+  all: "All partners",
+  overdue: "Overdue for check-in",
+  requests: "Open requests",
+}
+
+/** Each view's starting sort: the overdue view leads with whoever has waited longest. */
+export const PARTNER_VIEW_SORT: Record<PartnerView, SortState> = {
+  all: { key: "name", dir: "asc" },
+  overdue: { key: "daysOverdue", dir: "desc" },
+  requests: { key: "openRequests", dir: "desc" },
+}
+
+export function viewFromParams(params: URLSearchParams): PartnerView {
+  const v = params.get("view")
+  return (PARTNER_VIEWS as readonly string[]).includes(v ?? "") ? (v as PartnerView) : "all"
+}
+
+export function rowsForView(rows: readonly PartnerRow[], view: PartnerView): PartnerRow[] {
+  if (view === "overdue") return rows.filter((r) => r.daysOverdue > 0)
+  if (view === "requests") return rows.filter((r) => r.openRequests > 0)
+  return [...rows]
 }
 
 /** Case-insensitive substring match on name, city, region, and contact. */
@@ -62,6 +102,7 @@ const compareBy: Record<SortKey, (a: PartnerRow, b: PartnerRow) => number> = {
   tier: (a, b) => TIERS.indexOf(a.partner.tier) - TIERS.indexOf(b.partner.tier),
   region: (a, b) => a.partner.region - b.partner.region,
   lastContact: (a, b) => a.daysSince - b.daysSince,
+  daysOverdue: (a, b) => a.daysOverdue - b.daysOverdue,
   training: (a, b) =>
     TRAINING_STATUSES.indexOf(a.partner.trainingStatus) -
     TRAINING_STATUSES.indexOf(b.partner.trainingStatus),
