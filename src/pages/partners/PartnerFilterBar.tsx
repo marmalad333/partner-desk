@@ -77,14 +77,26 @@ export default function PartnerFilterBar({ filters, onChange, languages }: Props
         options={languages.map((l) => ({ value: l, label: l }))}
       />
       <div className="flex h-8 items-center gap-4">
-        <Label className="font-normal">
-          <Checkbox checked={filters.eventSpace} onCheckedChange={(c) => set("eventSpace", c === true)} />
-          Has event space
-        </Label>
-        <Label className="font-normal">
-          <Checkbox checked={filters.computers} onCheckedChange={(c) => set("computers", c === true)} />
-          Has computers
-        </Label>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="filter-event-space"
+            checked={filters.eventSpace}
+            onCheckedChange={(c) => set("eventSpace", c === true)}
+          />
+          <Label htmlFor="filter-event-space" className="font-normal">
+            Has event space
+          </Label>
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="filter-computers"
+            checked={filters.computers}
+            onCheckedChange={(c) => set("computers", c === true)}
+          />
+          <Label htmlFor="filter-computers" className="font-normal">
+            Has computers
+          </Label>
+        </div>
       </div>
       {/* Always rendered (aria-disabled, not removed) so focus isn't lost after clearing. */}
       <Button

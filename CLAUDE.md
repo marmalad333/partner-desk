@@ -27,6 +27,8 @@ Civic, warm, and trustworthy: a well-made public-service tool, not a generic Saa
 - Type: page titles `text-2xl font-semibold` (24px) via `PageHeader`; section titles `text-base font-semibold` (16px) with a Lucide icon via `SectionHeading`; body `text-sm` (14px, the body default); `tabular-nums` on numbers.
 - Icons: Lucide only, `aria-hidden`, `text-primary` on summary cards and section headings. Nav items get one icon each, set in src/config/nav.ts.
 - People and partners: `InitialAvatar` (initials, neutral fill, never tier-colored, hidden from screen readers since the name is beside it).
+- Accent hover: `hover:bg-primary-hover` (darker teal), never an opacity fade, so text contrast holds.
+- Forms and actions: a `SidePanel` (non-modal Sheet; focus to first field, back to the opener on close) with `FormField` for label, hint, and error. Validate on submit, focus the first invalid field, and confirm saves with a toast. On-screen edits go through `useCrm()` in src/state, never into src/data.
 - App shell: every app page renders inside `AppShell` (sidebar on wide screens, top bar plus menu Sheet below 768px). Add pages to src/config/nav.ts. The current page is marked by `aria-current`, semibold text, and a teal indicator bar, not color alone. The landing page and /before stay outside the shell.
 
 ## Workflow

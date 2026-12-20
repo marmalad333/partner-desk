@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useCallback } from "react"
 import { CircleMarker, MapContainer, TileLayer } from "react-leaflet"
 import type { Map as LeafletMap } from "leaflet"
 import "leaflet/dist/leaflet.css"
@@ -21,21 +21,22 @@ interface Props {
  * context but isn't the only way to get the location.
  */
 export default function PartnerMap({ lat, lng, label }: Props) {
-  const mapRef = useRef<LeafletMap>(null)
-
-  useEffect(() => {
-    // Leaflet makes its container focusable (arrow keys pan, +/- zoom); give it a name.
-    const el = mapRef.current?.getContainer()
-    if (!el) return
-    el.setAttribute("role", "region")
-    el.setAttribute("aria-label", `${label}. Use arrow keys to pan, plus and minus to zoom.`)
-  }, [label])
+  // Leaflet makes its container focusable (arrow keys pan, +/- zoom); name it once the map exists.
+  const nameMap = useCallback(
+    (map: LeafletMap | null) => {
+      const el = map?.getContainer()
+      if (!el) return
+      el.setAttribute("role", "region")
+      el.setAttribute("aria-label", `${label}. Use arrow keys to pan, plus and minus to zoom.`)
+    },
+    [label],
+  )
 
   return (
     // isolate: Leaflet's panes use z-index 400+, which would otherwise cover side panels.
     <div className="partner-map isolate overflow-hidden rounded-lg border">
       <MapContainer
-        ref={mapRef}
+        ref={nameMap}
         center={[lat, lng]}
         zoom={13}
         scrollWheelZoom={false}

@@ -33,6 +33,7 @@
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
@@ -65,6 +66,8 @@
     --popover-foreground: oklch(0.22 0.012 60);
     --primary: oklch(0.46 0.085 195);
     --primary-foreground: oklch(1 0 0);
+    /* Hover darkens instead of fading, so white text stays 8:1+. */
+    --primary-hover: oklch(0.4 0.08 195);
     --secondary: oklch(0.955 0.009 85);
     --secondary-foreground: oklch(0.22 0.012 60);
     --muted: oklch(0.955 0.009 85);
@@ -105,6 +108,7 @@
     --popover-foreground: oklch(0.96 0.006 85);
     --primary: oklch(0.74 0.1 190);
     --primary-foreground: oklch(0.2 0.03 195);
+    --primary-hover: oklch(0.8 0.09 190);
     --secondary: oklch(0.27 0.01 70);
     --secondary-foreground: oklch(0.96 0.006 85);
     --muted: oklch(0.27 0.01 70);
