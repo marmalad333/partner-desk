@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react"
-import { Link } from "react-router-dom"
-import { ArrowRight, GraduationCap, Hourglass, Inbox, MapPinOff } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import { ArrowRight, CalendarClock, GraduationCap, Hourglass, Inbox, MapPinOff } from "lucide-react"
 import { currentUser, partners } from "@/data"
 import {
   coverageByRegion,
@@ -8,6 +8,7 @@ import {
   greeting,
   OPEN_STATUSES,
   openQueue,
+  overdueSummary,
   type OpenStatus,
   pluralize,
   regionsWithoutFullService,
@@ -64,7 +65,10 @@ export default function Dashboard() {
   const coverageHeading = useRef<HTMLHeadingElement>(null)
   const trainingHeading = useRef<HTMLHeadingElement>(null)
 
+  const navigate = useNavigate()
   const summary = useMemo(() => requestSummary(crm.requests, now), [crm.requests, now])
+  // From shared state, so logging a contact anywhere clears that partner from the count.
+  const overdue = useMemo(() => overdueSummary(crm.partners, now), [crm.partners, now])
   const queue = useMemo(() => openQueue(crm.requests), [crm.requests])
   const visible = filter === "All" ? queue : queue.filter((r) => r.status === filter)
   const tabs: StatusTab<QueueFilter>[] = (["All", ...OPEN_STATUSES] as QueueFilter[]).map((f) => ({
@@ -98,6 +102,17 @@ export default function Dashboard() {
           ? "Nothing waiting"
           : `Oldest sent ${pluralize(summary.oldestWaitingDays, "day")} ago`,
       onSelect: () => showRequests("Waiting on agency"),
+    },
+    {
+      key: "overdue",
+      label: "Overdue for check-in",
+      icon: CalendarClock,
+      value: overdue.count,
+      context:
+        overdue.mostDaysOverdue === null
+          ? "Everyone is up to date"
+          : `Longest ${pluralize(overdue.mostDaysOverdue, "day")} past due`,
+      onSelect: () => navigate("/partners?view=overdue"),
     },
     {
       key: "trained",

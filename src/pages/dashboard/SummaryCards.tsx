@@ -14,7 +14,7 @@ export interface SummaryItem {
 export default function SummaryCards({ items }: { items: SummaryItem[] }) {
   return (
     <section aria-label="Summary">
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {items.map((item) => (
           <li key={item.key} className="flex">
             <SummaryCard item={item} />
