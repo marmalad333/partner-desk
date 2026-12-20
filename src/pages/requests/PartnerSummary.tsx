@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { Building2, Phone } from "lucide-react"
 import { daysSinceContact, type Partner } from "@/data"
+import EmailLink from "@/components/app/EmailLink"
 import InitialAvatar from "@/components/app/InitialAvatar"
 import { Badge } from "@/components/ui/badge"
 import { contactMethodPhrase, formatDaysAgo } from "@/lib/partner-table"
@@ -50,9 +51,7 @@ export default function PartnerSummary({ partner, now, action }: { partner: Part
                 {primary.phone}
               </span>
             </a>
-            <a href={`mailto:${primary.email}`} className={`${linkClass} break-all`}>
-              {primary.email}
-            </a>
+            <EmailLink email={primary.email} name={primary.name} />
           </div>
         )}
         {action}

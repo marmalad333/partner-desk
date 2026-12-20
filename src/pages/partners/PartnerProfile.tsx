@@ -19,6 +19,7 @@ import {
 } from "@/data"
 import { calendarDaysBetween } from "@/data/dates"
 import ActivityTimeline from "@/components/app/ActivityTimeline"
+import EmailLink from "@/components/app/EmailLink"
 import InitialAvatar from "@/components/app/InitialAvatar"
 import PageHeader from "@/components/app/PageHeader"
 import PartnerMap from "@/components/app/PartnerMap"
@@ -166,9 +167,7 @@ export default function PartnerProfile({ actions = {} }: { actions?: ProfileActi
                       {c.primary && <Badge variant="outline">Primary</Badge>}
                     </p>
                     <p className="text-muted-foreground">{c.role}</p>
-                    <a href={`mailto:${c.email}`} className={`${linkClass} break-all`}>
-                      {c.email}
-                    </a>
+                    <EmailLink email={c.email} name={c.name} />
                     <a href={`tel:${c.phone.replace(/[^\d]/g, "")}`} className={`${linkClass} tabular-nums`}>
                       {c.phone}
                     </a>
