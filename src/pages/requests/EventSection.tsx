@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { CalendarDays, MapPinned, Ticket } from "lucide-react"
 import { toast } from "sonner"
@@ -7,7 +7,8 @@ import { calendarDaysBetween } from "@/data/dates"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { findHosts, formatMiles } from "@/lib/host-finder"
+import { capacitySize } from "@/lib/capacity"
+import { findHosts, fitReason, formatMiles } from "@/lib/host-finder"
 import { partnerHref } from "@/lib/links"
 import { ProfileCard } from "@/pages/partners/PartnerProfile"
 import HostMap from "@/pages/requests/HostMap"
@@ -29,10 +30,16 @@ function preferredDate(iso: string, now: Date) {
   return `${longDate.format(date)} (${rel})`
 }
 
+const TOP = 5
+
+/** "Large event space, computers" */
 const services = (p: Partner) =>
-  [p.services.hasEventSpace && "Event space", p.services.hasComputers && "Computers"]
+  [
+    p.services.capacity !== undefined ? `${capacitySize(p.services.capacity)} event space` : "Event space",
+    p.services.hasComputers && "computers",
+  ]
     .filter(Boolean)
-    .join(" · ")
+    .join(", ")
 
 export default function EventSection({
   partner,
@@ -47,7 +54,18 @@ export default function EventSection({
   const ticket = crm.ticketForRequest(request.id)
   const [selected, setSelected] = useState<string | null>(ticket?.hostPartnerId ?? null)
   const origin = locationFor(partner.id)
-  const candidates = useMemo(() => findHosts(partner, crm.partners, locationFor), [partner, crm.partners])
+  const attendance = request.event?.expectedAttendance ?? 0
+  const candidates = useMemo(
+    () => findHosts(partner, attendance, crm.partners, locationFor),
+    [partner, attendance, crm.partners],
+  )
+  // Top 5 to start; a host already chosen further down keeps the list open.
+  const [expanded, setExpanded] = useState(
+    () => candidates.findIndex((c) => c.partner.id === (ticket?.hostPartnerId ?? null)) >= TOP,
+  )
+  const shown = expanded ? candidates : candidates.slice(0, TOP)
+  const hidden = candidates.length - shown.length
+  const firstExtra = useRef<HTMLButtonElement | null>(null)
   const chosen = candidates.find((c) => c.partner.id === selected)
   const event = request.event
 
@@ -98,35 +116,44 @@ export default function EventSection({
       <ProfileCard id="hosts-heading" icon={MapPinned} title="Find a host">
         <div className="flex flex-col gap-4">
           <p className="text-muted-foreground">
-            Host partners with event space or computers in Region {partner.region} and neighboring regions,
-            nearest first.
+            Host partners with event space in Region {partner.region} and neighboring regions.
+            {event && ` Hosts that hold about ${attendance} people come first, then ones that are too small; nearest first.`}
           </p>
 
           {candidates.length === 0 || !origin ? (
-            <p>No host partners nearby.</p>
+            <p>No host partners with event space nearby.</p>
           ) : (
             <>
               <HostMap
                 requester={{ name: partner.name, location: origin }}
-                candidates={candidates}
+                candidates={shown}
                 selectedId={selected}
                 onSelect={(id) => !ticket && setSelected(id)}
               />
-              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
-                <span className="flex items-center gap-1.5">
+              <ul aria-label="Map legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+                <li className="flex items-center gap-1.5">
                   <span aria-hidden="true" className="inline-block size-3.5 rounded-xs bg-foreground" />
-                  Square: {partner.name} (requesting)
-                </span>
-                <span className="flex items-center gap-1.5">
+                  Labeled square: requesting partner
+                </li>
+                <li className="flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
                     className="inline-flex size-4 items-center justify-center rounded-full border-2 border-primary text-xs font-semibold text-primary"
                   >
                     1
                   </span>
-                  Numbered circles: hosts, matching the list
-                </span>
-              </p>
+                  Numbered circle: host, matching the list
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-4 items-center justify-center rounded-full border-2 border-dashed border-primary text-xs font-semibold text-primary"
+                  >
+                    6
+                  </span>
+                  Dashed: too small
+                </li>
+              </ul>
 
               <RadioGroup
                 aria-labelledby="hosts-list-label"
@@ -136,43 +163,54 @@ export default function EventSection({
                 className="gap-0 divide-y rounded-lg border"
               >
                 <p id="hosts-list-label" className="sr-only">
-                  Candidate hosts, nearest first
+                  Candidate hosts: ones that fit first, then nearest first
                 </p>
-                {candidates.map((c, i) => {
+                {shown.map((c, i) => {
                   const id = `host-${c.partner.id}`
                   return (
-                    <div
-                      key={c.partner.id}
-                      className="flex items-start gap-3 p-3 has-data-[state=checked]:bg-accent"
-                    >
+                    <div key={c.partner.id} className="flex items-start gap-3 p-3 has-data-[state=checked]:bg-accent">
                       <RadioGroupItem
+                        ref={(el) => {
+                          if (i === TOP) firstExtra.current = el
+                        }}
                         value={c.partner.id}
                         id={id}
-                        aria-describedby={`${id}-desc`}
+                        aria-describedby={`${id}-fit ${id}-where`}
                         className="mt-0.5"
                       />
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <Label htmlFor={id} className="leading-snug">
-                          <span className="tabular-nums">{i + 1}.</span> {c.partner.name}
-                        </Label>
-                        <div id={`${id}-desc`} className="flex flex-col gap-0.5 tabular-nums">
-                          <p className="text-muted-foreground">
-                            {formatMiles(c.miles)} · Region {c.partner.region}
-                            {c.sameRegion ? " (same region)" : ""} · {c.partner.city}
-                          </p>
-                          <p>{services(c.partner)}</p>
-                          {c.sharedLanguages.length > 0 && (
-                            <p className="font-medium">Also speaks {c.sharedLanguages.join(", ")}</p>
-                          )}
-                          <p className="text-muted-foreground">
-                            Languages: {c.partner.services.languages.join(", ")}
-                          </p>
-                        </div>
+                      <div className="flex min-w-0 flex-col gap-0.5 tabular-nums">
+                        {/* Line 1: name and why it's listed. */}
+                        <p className="flex flex-wrap items-baseline gap-x-2">
+                          <Label htmlFor={id} className="leading-snug">
+                            {i + 1}. {c.partner.name}
+                          </Label>
+                          <span id={`${id}-fit`} className={c.fits ? "" : "font-medium"}>
+                            {fitReason(c, attendance)}
+                          </span>
+                        </p>
+                        {/* Line 2: where it is and what it has. */}
+                        <p id={`${id}-where`} className="text-muted-foreground">
+                          {formatMiles(c.miles)} · Region {c.partner.region}
+                          {c.sameRegion ? " (same region)" : ""} · {c.partner.city} · {services(c.partner)}
+                        </p>
                       </div>
                     </div>
                   )
                 })}
               </RadioGroup>
+              {hidden > 0 && (
+                <Button
+                  variant="outline"
+                  className="w-fit"
+                  onClick={() => {
+                    setExpanded(true)
+                    // Land on the first host that just appeared.
+                    requestAnimationFrame(() => firstExtra.current?.focus())
+                  }}
+                >
+                  Show {hidden} more {hidden === 1 ? "host" : "hosts"}
+                </Button>
+              )}
 
               {!ticket && (
                 <div className="flex flex-col gap-1.5">
