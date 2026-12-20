@@ -12,6 +12,7 @@ import Requests from "@/pages/Requests"
 import MapPage from "@/pages/MapPage"
 import Events from "@/pages/Events"
 import Pipeline from "@/pages/Pipeline"
+import ThisWeek from "@/pages/ThisWeek"
 import RequestView from "@/pages/RequestView"
 import PartnerProfilePage from "@/pages/PartnerProfilePage"
 import Placeholder from "@/pages/Placeholder"
@@ -24,6 +25,7 @@ const BUILT: Record<string, React.ReactNode> = {
   "/map": <MapPage />,
   "/events": <Events />,
   "/pipeline": <Pipeline />,
+  "/this-week": <ThisWeek />,
 }
 
 export default function App() {
