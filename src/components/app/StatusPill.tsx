@@ -25,7 +25,7 @@ const TONE: Record<Tone, string> = {
   neutral: "bg-status-neutral text-status-neutral-foreground border-status-neutral-border",
 }
 
-/** A request, support ticket or training status. Never for tier: tier stays plain text. */
+/** A request, support ticket or training status. Never for tier: use TierBadge. */
 export default function StatusPill({ status, className }: { status: PillStatus; className?: string }) {
   const { tone, icon: Icon } = STYLE[status]
   return (

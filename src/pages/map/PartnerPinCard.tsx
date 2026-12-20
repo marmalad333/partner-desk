@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { ArrowRight, X } from "lucide-react"
 import type { Partner } from "@/data"
 import InitialAvatar from "@/components/app/InitialAvatar"
+import TierBadge from "@/components/app/TierBadge"
 import { Button } from "@/components/ui/button"
 import { partnerHref } from "@/lib/links"
 
@@ -34,8 +35,9 @@ export default function PartnerPinCard({ partner, onClose }: Props) {
           <h2 id="pin-card-title" ref={heading} tabIndex={-1} className="font-semibold outline-none">
             {partner.name}
           </h2>
-          <p className="tabular-nums">
-            {partner.tier} · Region {partner.region} · {partner.city}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+            <TierBadge tier={partner.tier} />
+            <span>Region {partner.region} · {partner.city}</span>
           </p>
         </div>
         <Button variant="ghost" size="icon-sm" className="-mt-1 -mr-2" onClick={onClose} aria-label="Close partner card">

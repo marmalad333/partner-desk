@@ -3,6 +3,7 @@ import { Building2, Phone } from "lucide-react"
 import { daysSinceContact, type Partner } from "@/data"
 import EmailLink from "@/components/app/EmailLink"
 import InitialAvatar from "@/components/app/InitialAvatar"
+import TierBadge from "@/components/app/TierBadge"
 import { Badge } from "@/components/ui/badge"
 import { contactMethodPhrase, formatDaysAgo } from "@/lib/partner-table"
 import { partnerHref } from "@/lib/links"
@@ -27,8 +28,9 @@ export default function PartnerSummary({ partner, now, action }: { partner: Part
             <Link to={partnerHref(partner.id)} className={`${linkClass} font-medium`}>
               {partner.name}
             </Link>
-            <p className="tabular-nums">
-              {partner.tier} · Region {partner.region} · {partner.city}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+              <TierBadge tier={partner.tier} />
+              <span>Region {partner.region} · {partner.city}</span>
             </p>
             <p className="text-muted-foreground tabular-nums">
               Last contact {formatDaysAgo(daysSinceContact(partner, now)).toLowerCase()},{" "}

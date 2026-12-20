@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import InitialAvatar from "@/components/app/InitialAvatar"
+import TierBadge from "@/components/app/TierBadge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDaysAgo, sortRows, type PartnerRow, type SortKey, type SortState } from "@/lib/partner-table"
@@ -109,7 +110,9 @@ export default function PartnerGrid({
                   {partner.name}
                 </Link>
               </TableCell>
-              <TableCell className={cellClass}>{partner.tier}</TableCell>
+              <TableCell className={cellClass}>
+                <TierBadge tier={partner.tier} />
+              </TableCell>
               <TableCell className={cellClass}>Region {partner.region}</TableCell>
               <TableCell className={cellClass}>{formatDaysAgo(daysSince)}</TableCell>
               {showDaysOverdue && <TableCell className={cellClass}>{daysOverdue}</TableCell>}

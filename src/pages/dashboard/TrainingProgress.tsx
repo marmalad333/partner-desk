@@ -1,6 +1,7 @@
 import { forwardRef } from "react"
 import { GraduationCap } from "lucide-react"
 import SectionHeading from "@/components/app/SectionHeading"
+import TierBadge from "@/components/app/TierBadge"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import type { TierTraining } from "@/lib/dashboard"
@@ -27,7 +28,7 @@ const TrainingProgress = forwardRef<HTMLHeadingElement, { training: TierTraining
                 return (
                   <li key={tier} className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm tabular-nums">
-                      <span id={labelId} className="font-medium">{tier}</span>
+                      <TierBadge id={labelId} tier={tier} />
                       <span>{summary}</span>
                     </div>
                     <Progress

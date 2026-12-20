@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 import type { Partner } from "@/data"
+import TierBadge from "@/components/app/TierBadge"
 import { Button } from "@/components/ui/button"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -37,8 +38,9 @@ export default function HostPicker({ value, onChange, ...field }: Props) {
       <Check aria-hidden="true" className={p.id === value ? "opacity-100" : "opacity-0"} />
       <span className="flex flex-col">
         <span>{p.name}</span>
-        <span className="text-xs text-muted-foreground">
-          {p.tier} · Region {p.region} · {p.city}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <TierBadge tier={p.tier} />
+          <span>Region {p.region} · {p.city}</span>
         </span>
       </span>
     </CommandItem>

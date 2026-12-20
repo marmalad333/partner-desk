@@ -6,6 +6,7 @@ import { calendarDaysBetween } from "@/data/dates"
 import ActivityTimeline from "@/components/app/ActivityTimeline"
 import EmailLink from "@/components/app/EmailLink"
 import InitialAvatar from "@/components/app/InitialAvatar"
+import TierBadge from "@/components/app/TierBadge"
 import PageHeader from "@/components/app/PageHeader"
 import PartnerMap from "@/components/app/PartnerMap"
 import SectionHeading from "@/components/app/SectionHeading"
@@ -101,8 +102,9 @@ export default function PartnerProfile({ actions = {} }: { actions?: ProfileActi
         <div className="flex items-start gap-4">
           <InitialAvatar name={partner.name} size="lg" />
           <PageHeader title={partner.name}>
-            <p className="tabular-nums">
-              {partner.tier} · Region {partner.region} · {partner.city}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+              <TierBadge tier={partner.tier} />
+              <span>Region {partner.region} · {partner.city}</span>
             </p>
             <p className="text-muted-foreground">{address}</p>
             <p className="text-muted-foreground tabular-nums">

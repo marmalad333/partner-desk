@@ -1,7 +1,7 @@
 import type { Tier } from "@/data"
 import { TIER_SHAPE } from "@/lib/tier-shapes"
 
-/** A tier's map shape for legends; decorative, since the tier name is always written beside it. */
+/** A tier's map shape for legends and TierBadge; decorative, since the tier name is always written beside it. */
 export default function TierShape({ tier, className = "size-4" }: { tier: Tier; className?: string }) {
   const { path, fill } = TIER_SHAPE[tier]
   return (

@@ -2,7 +2,7 @@ import type { Tier } from "@/data"
 
 /**
  * Each tier has its own shape and its own data color, so a pin can be told apart by either.
- * Paths are in a 20×20 box. Colors are the chart tokens: data only, never UI chrome.
+ * Paths are in a 20×20 box. Colors are the chart tokens: data only (charts, pins, legends, TierBadge), never UI chrome.
  */
 export const TIER_SHAPE: Record<Tier, { name: string; path: string; fill: string }> = {
   "Full-service": { name: "circle", path: "M2 10a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z", fill: "fill-chart-1" },
