@@ -8,6 +8,7 @@ import Landing from "@/pages/Landing"
 import Before from "@/pages/Before"
 import Dashboard from "@/pages/Dashboard"
 import Partners from "@/pages/Partners"
+import Requests from "@/pages/Requests"
 import PartnerProfilePage from "@/pages/PartnerProfilePage"
 import Placeholder from "@/pages/Placeholder"
 import NotFound from "@/pages/NotFound"
@@ -15,6 +16,7 @@ import NotFound from "@/pages/NotFound"
 const BUILT: Record<string, React.ReactNode> = {
   "/dashboard": <Dashboard />,
   "/partners": <Partners />,
+  "/requests": <Requests />,
 }
 
 export default function App() {

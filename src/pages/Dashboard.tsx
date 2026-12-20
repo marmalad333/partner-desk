@@ -1,12 +1,14 @@
 import { useMemo, useRef, useState } from "react"
-import { Link, useSearchParams } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { ArrowRight, GraduationCap, Hourglass, Inbox, MapPinOff } from "lucide-react"
-import { currentUser, partners, type RequestStatus } from "@/data"
+import { currentUser, partners } from "@/data"
 import {
   coverageByRegion,
   formatRegionList,
   greeting,
+  OPEN_STATUSES,
   openQueue,
+  type OpenStatus,
   pluralize,
   regionsWithoutFullService,
   trainingByTier,
@@ -16,9 +18,12 @@ import CoverageChart from "@/pages/dashboard/CoverageChart"
 import TrainingProgress from "@/pages/dashboard/TrainingProgress"
 import PageHeader from "@/components/app/PageHeader"
 import { useCrm } from "@/state/crm"
-import RequestSheet from "@/pages/dashboard/RequestSheet"
-import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
+import SectionHeading from "@/components/app/SectionHeading"
+import RequestTable, { type StatusTab } from "@/pages/requests/RequestTable"
+import { useArrivalFocus } from "@/pages/requests/navigation"
 import SummaryCards, { type SummaryItem } from "@/pages/dashboard/SummaryCards"
+
+type QueueFilter = "All" | OpenStatus
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -53,38 +58,20 @@ export default function Dashboard() {
   // partner profile show up in both places.
   const crm = useCrm()
   const [filter, setFilter] = useState<QueueFilter>("All")
-  // ?request=r-007 opens that request's panel (links from partner profiles use this).
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [selectedId, setSelectedId] = useState<string | null>(() => {
-    const id = searchParams.get("request")
-    return crm.requests.some((r) => r.id === id && r.status !== "Closed") ? id : null
-  })
+  // Coming back from a request page: focus the row that was opened.
+  const arrival = useArrivalFocus()
   const requestsHeading = useRef<HTMLHeadingElement>(null)
   const coverageHeading = useRef<HTMLHeadingElement>(null)
   const trainingHeading = useRef<HTMLHeadingElement>(null)
-  // The last request opened, so focus can go back to its row when the panel closes.
-  const lastOpenedId = useRef<string | null>(selectedId)
 
-  function openRequest(id: string) {
-    lastOpenedId.current = id
-    setSelectedId(id)
-  }
-
-  const liveRequests = crm.requests
-  const summary = useMemo(() => requestSummary(liveRequests, now), [liveRequests, now])
-  const queue = useMemo(() => openQueue(liveRequests), [liveRequests])
-
-  const selected = liveRequests.find((r) => r.id === selectedId) ?? null
-  const selectedPartner = selected ? (crm.partnerById.get(selected.partnerId) ?? null) : null
-
-  function setStatus(id: string, status: RequestStatus) {
-    crm.setRequestStatus(id, status)
-  }
-
-  function closeRequest() {
-    setSelectedId(null)
-    if (searchParams.has("request")) setSearchParams({}, { replace: true })
-  }
+  const summary = useMemo(() => requestSummary(crm.requests, now), [crm.requests, now])
+  const queue = useMemo(() => openQueue(crm.requests), [crm.requests])
+  const visible = filter === "All" ? queue : queue.filter((r) => r.status === filter)
+  const tabs: StatusTab<QueueFilter>[] = (["All", ...OPEN_STATUSES] as QueueFilter[]).map((f) => ({
+    value: f,
+    label: f === "All" ? "All open" : f,
+    count: f === "All" ? summary.open : summary.byStatus[f],
+  }))
 
   function showRequests(f: QueueFilter) {
     setFilter(f)
@@ -144,17 +131,27 @@ export default function Dashboard() {
       <SummaryCards items={cards} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <RequestsQueue
-          ref={requestsHeading}
-          queue={queue}
-          summary={summary}
-          partnerName={(id) => partnerById.get(id)?.name ?? "Unknown partner"}
-          filter={filter}
-          onFilterChange={setFilter}
-          selectedId={selectedId}
-          onOpen={openRequest}
-          now={now}
-        />
+        <section aria-labelledby="requests-heading" className="flex min-w-0 flex-col gap-3">
+          <SectionHeading id="requests-heading" ref={requestsHeading} icon={Inbox}>
+            Requests
+          </SectionHeading>
+          <RequestTable
+            rows={visible}
+            tabs={tabs}
+            tab={filter}
+            onTabChange={setFilter}
+            partnerName={(id) => partnerById.get(id)?.name ?? "Unknown partner"}
+            now={now}
+            fill
+            emptyText="No open requests with this status."
+            focusId={arrival.focusId}
+            onArrivalFocus={(found) => {
+              // A request closed on its page has left the queue; land on the heading instead.
+              if (!found) requestsHeading.current?.focus()
+              arrival.done()
+            }}
+          />
+        </section>
         <div className="flex min-w-0 flex-col gap-8">
           <CoverageChart ref={coverageHeading} coverage={coverage} gaps={coverageGaps} />
           <TrainingProgress ref={trainingHeading} training={training} />
@@ -169,19 +166,6 @@ export default function Dashboard() {
         <ArrowRight aria-hidden="true" className="size-4" />
       </Link>
 
-      <RequestSheet
-        request={selected}
-        partner={selectedPartner}
-        onOpenChange={(open) => !open && closeRequest()}
-        onSetStatus={setStatus}
-        onReturnFocus={() => {
-          // The row may have left the current filter after a status change; fall back to the heading.
-          const id = lastOpenedId.current
-          const button = id ? document.getElementById(requestButtonId(id)) : null
-          ;(button ?? requestsHeading.current)?.focus()
-        }}
-        now={now}
-      />
     </>
   )
 }
