@@ -12,6 +12,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "tier", label: "Tier" },
   { key: "region", label: "Region" },
   { key: "lastContact", label: "Last contact" },
+  { key: "daysOverdue", label: "Days overdue" },
   { key: "training", label: "Training" },
   { key: "openRequests", label: "Open requests" },
   { key: "languages", label: "Languages" },
@@ -27,11 +28,23 @@ interface Props {
   empty: ReactNode
   /** Height classes for the scroll container. */
   heightClass?: string
+  /** Adds the Days overdue column (the overdue view on /partners). */
+  showDaysOverdue?: boolean
+  /** Starting sort; defaults to name A–Z. */
+  initialSort?: SortState
 }
 
 /** The sortable partners table, used on /partners and in the map's List view. */
-export default function PartnerGrid({ rows, label, empty, heightClass = "max-h-[70svh]" }: Props) {
-  const [sort, setSort] = useState<SortState>({ key: "name", dir: "asc" })
+export default function PartnerGrid({
+  rows,
+  label,
+  empty,
+  heightClass = "max-h-[70svh]",
+  showDaysOverdue = false,
+  initialSort = { key: "name", dir: "asc" },
+}: Props) {
+  const [sort, setSort] = useState<SortState>(initialSort)
+  const columns = showDaysOverdue ? COLUMNS : COLUMNS.filter((c) => c.key !== "daysOverdue")
   const navigate = useNavigate()
   const visible = useMemo(() => sortRows(rows, sort), [rows, sort])
 
@@ -52,7 +65,7 @@ export default function PartnerGrid({ rows, label, empty, heightClass = "max-h-[
     >
       <TableHeader className="[&_tr]:border-0">
         <TableRow className="hover:bg-transparent">
-          {COLUMNS.map((col) => {
+          {columns.map((col) => {
             const active = sort.key === col.key
             const Icon = !active ? ArrowUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown
             return (
@@ -73,12 +86,12 @@ export default function PartnerGrid({ rows, label, empty, heightClass = "max-h-[
       <TableBody>
         {visible.length === 0 ? (
           <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={COLUMNS.length} className="border-0 px-3 py-10 text-left whitespace-normal">
+            <TableCell colSpan={columns.length} className="border-0 px-3 py-10 text-left whitespace-normal">
               {empty}
             </TableCell>
           </TableRow>
         ) : (
-          visible.map(({ partner, daysSince, openRequests }) => (
+          visible.map(({ partner, daysSince, daysOverdue, openRequests }) => (
             <TableRow
               key={partner.id}
               // Mouse convenience; keyboard users use the name link (one tab stop per row).
@@ -99,6 +112,7 @@ export default function PartnerGrid({ rows, label, empty, heightClass = "max-h-[
               <TableCell className={cellClass}>{partner.tier}</TableCell>
               <TableCell className={cellClass}>Region {partner.region}</TableCell>
               <TableCell className={cellClass}>{formatDaysAgo(daysSince)}</TableCell>
+              {showDaysOverdue && <TableCell className={cellClass}>{daysOverdue}</TableCell>}
               <TableCell className={cellClass}>
                 <StatusPill status={partner.trainingStatus} />
               </TableCell>
