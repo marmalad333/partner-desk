@@ -9,6 +9,7 @@ import Before from "@/pages/Before"
 import Dashboard from "@/pages/Dashboard"
 import Partners from "@/pages/Partners"
 import Requests from "@/pages/Requests"
+import RequestView from "@/pages/RequestView"
 import PartnerProfilePage from "@/pages/PartnerProfilePage"
 import Placeholder from "@/pages/Placeholder"
 import NotFound from "@/pages/NotFound"
@@ -35,6 +36,7 @@ export default function App() {
               />
             ))}
             <Route path="/partners/:id" element={<PartnerProfilePage />} />
+            <Route path="/requests/:id" element={<RequestView />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -17,14 +17,26 @@ interface Props {
   partner: Partner
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Pre-fill the form, e.g. "Log call" on a request. */
+  initial?: { type?: LoggableType; summary?: string }
+  /** Ties the entry to a request. */
+  requestId?: string
+  title?: string
 }
 
-export default function LogActivityPanel({ partner, open, onOpenChange }: Props) {
+export default function LogActivityPanel({
+  partner,
+  open,
+  onOpenChange,
+  initial,
+  requestId,
+  title = "Log activity",
+}: Props) {
   const crm = useCrm()
   const [today] = useState(() => localDate(new Date()))
-  const [type, setType] = useState<LoggableType>("call")
+  const [type, setType] = useState<LoggableType>(initial?.type ?? "call")
   const [date, setDate] = useState(today)
-  const [summary, setSummary] = useState("")
+  const [summary, setSummary] = useState(initial?.summary ?? "")
   const [errors, setErrors] = useState<{ date?: string; summary?: string }>({})
 
   function submit() {
@@ -38,7 +50,7 @@ export default function LogActivityPanel({ partner, open, onOpenChange }: Props)
       return false
     }
     const before = partner.lastContactAt
-    const entry = crm.logActivity(partner.id, { type, date, summary })
+    const entry = crm.logActivity(partner.id, { type, date, summary, requestId })
     toast.success(`${TYPE_LABEL[type]} logged`, {
       description:
         entry.at > before ? "Last contact updated." : "Last contact unchanged: a more recent contact is already logged.",
@@ -50,7 +62,7 @@ export default function LogActivityPanel({ partner, open, onOpenChange }: Props)
     <SidePanel
       open={open}
       onOpenChange={onOpenChange}
-      title="Log activity"
+      title={title}
       description={partner.name}
       submitLabel="Save activity"
       onSubmit={submit}

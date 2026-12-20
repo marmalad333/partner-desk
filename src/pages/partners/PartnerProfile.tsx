@@ -2,14 +2,10 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Link, useParams } from "react-router-dom"
 import {
   ArrowLeft,
-  ClipboardCheck,
-  CalendarDays,
   GraduationCap,
   History,
   Inbox,
-  Mail,
   MapPin,
-  Phone,
   Sparkles,
   Users,
   type LucideIcon,
@@ -18,13 +14,11 @@ import {
   daysSinceContact,
   locationFor,
   moduleById,
-  staffById,
-  type Activity,
-  type ActivityType,
   type Contact,
   type Partner,
 } from "@/data"
 import { calendarDaysBetween } from "@/data/dates"
+import ActivityTimeline from "@/components/app/ActivityTimeline"
 import InitialAvatar from "@/components/app/InitialAvatar"
 import PageHeader from "@/components/app/PageHeader"
 import PartnerMap from "@/components/app/PartnerMap"
@@ -33,27 +27,8 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardAction, CardContent, CardHeader } from "@/components/ui/card"
 import { contactMethodPhrase, formatDaysAgo } from "@/lib/partner-table"
 import { requestHref } from "@/lib/links"
+import { useRequestLinkState } from "@/pages/requests/navigation"
 import { useCrm } from "@/state/crm"
-
-const fullDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" })
-
-const ACTIVITY_ICON: Record<ActivityType, LucideIcon> = {
-  call: Phone,
-  email: Mail,
-  meeting: Users,
-  "training assigned": GraduationCap,
-  event: CalendarDays,
-  "request update": ClipboardCheck,
-}
-
-const ACTIVITY_LABEL: Record<ActivityType, string> = {
-  call: "Call",
-  email: "Email",
-  meeting: "Meeting",
-  "training assigned": "Training assigned",
-  event: "Event",
-  "request update": "Request update",
-}
 
 const PREFERS: Record<Contact["preferredMethod"], string> = {
   call: "Prefers a call",
@@ -105,6 +80,7 @@ export default function PartnerProfile({ actions = {} }: { actions?: ProfileActi
   const crm = useCrm()
   const [now] = useState(() => new Date())
   const partner = crm.partnerById.get(id)
+  const requestLinkState = useRequestLinkState(partner?.name ?? "partner")
 
   useEffect(() => {
     document.title = `${partner?.name ?? "Partner not found"} · Partner Desk`
@@ -160,7 +136,7 @@ export default function PartnerProfile({ actions = {} }: { actions?: ProfileActi
               <ul className="flex flex-col divide-y">
                 {openRequests.map((r) => (
                   <li key={r.id} className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0">
-                    <Link to={requestHref(r.id)} className={`${linkClass} font-medium`}>
+                    <Link to={requestHref(r.id)} state={requestLinkState} className={`${linkClass} font-medium`}>
                       {r.description}
                     </Link>
                     <p className="text-muted-foreground tabular-nums">
@@ -174,7 +150,7 @@ export default function PartnerProfile({ actions = {} }: { actions?: ProfileActi
           </ProfileCard>
 
           <ProfileCard id="activity-heading" icon={History} title="Activity">
-            <ActivityTimeline activity={activity} now={now} />
+            <ActivityTimeline activity={activity} now={now} showRequest fromLabel={partner.name} />
           </ProfileCard>
         </div>
 
@@ -272,38 +248,5 @@ function Services({ partner }: { partner: Partner }) {
       <dt className="text-muted-foreground">Claimants a month</dt>
       <dd>About {partner.claimantsServedPerMonth}</dd>
     </dl>
-  )
-}
-
-function ActivityTimeline({ activity, now }: { activity: Activity[]; now: Date }) {
-  return (
-    <ol className="flex flex-col">
-      {activity.map((a, i) => {
-        const Icon = ACTIVITY_ICON[a.type]
-        const at = new Date(a.at)
-        const last = i === activity.length - 1
-        return (
-          <li key={a.id} className="flex gap-3">
-            {/* Icon on a vertical line; the type is also written out, so the icon isn't the only cue. */}
-            <div className="flex flex-col items-center">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary">
-                <Icon aria-hidden="true" className="size-3.5 text-primary" />
-              </span>
-              {!last && <span aria-hidden="true" className="w-px flex-1 bg-border" />}
-            </div>
-            <div className={`flex min-w-0 flex-col gap-0.5 ${last ? "" : "pb-4"}`}>
-              <p className="flex flex-wrap gap-x-2 tabular-nums">
-                <span className="font-medium">{ACTIVITY_LABEL[a.type]}</span>
-                <time dateTime={a.at} className="text-muted-foreground">
-                  {fullDate.format(at)} · {formatDaysAgo(calendarDaysBetween(at, now)).toLowerCase()}
-                </time>
-              </p>
-              <p className="text-pretty">{a.summary}</p>
-              <p className="text-muted-foreground">Logged by {staffById.get(a.loggedBy)?.name ?? "Unknown"}</p>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
   )
 }

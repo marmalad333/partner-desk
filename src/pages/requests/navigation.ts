@@ -45,3 +45,9 @@ export function useArrivalFocus(): { focusId: string | null; done: () => void } 
     done: () => navigate(location.pathname + location.search, { replace: true, state: null }),
   }
 }
+
+/** Link state for a request link outside the queues (a profile, a timeline): back returns here. */
+export function useRequestLinkState(fromLabel: string): RequestNavState {
+  const { pathname, search } = useLocation()
+  return { from: pathname + search, fromLabel }
+}
