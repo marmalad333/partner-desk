@@ -126,3 +126,30 @@ export function matchesFilters(p: Partner, f: PartnerFilters): boolean {
 export function contactMethodPhrase(method: ContactMethod): string {
   return method === "in person" ? "in person" : method === "forum" ? "at a forum" : `by ${method}`
 }
+
+/** Filters as URL search params, so a filtered view survives Back and can be shared. */
+export function filtersFromParams(params: URLSearchParams): PartnerFilters {
+  const tier = params.get("tier")
+  const training = params.get("training")
+  return {
+    tier: (TIERS as readonly string[]).includes(tier ?? "") ? (tier as Tier) : "any",
+    region: params.get("region") ?? "any",
+    training: (TRAINING_STATUSES as readonly string[]).includes(training ?? "") ? (training as TrainingStatus) : "any",
+    language: params.get("language") ?? "any",
+    eventSpace: params.get("space") === "1",
+    computers: params.get("computers") === "1",
+  }
+}
+
+/** Writes filters into params, leaving any other params (such as the view) as they are. */
+export function filtersToParams(f: PartnerFilters, params: URLSearchParams): URLSearchParams {
+  const next = new URLSearchParams(params)
+  const set = (key: string, value: string | null) => (value === null ? next.delete(key) : next.set(key, value))
+  set("tier", f.tier === "any" ? null : f.tier)
+  set("region", f.region === "any" ? null : f.region)
+  set("training", f.training === "any" ? null : f.training)
+  set("language", f.language === "any" ? null : f.language)
+  set("space", f.eventSpace ? "1" : null)
+  set("computers", f.computers ? "1" : null)
+  return next
+}
