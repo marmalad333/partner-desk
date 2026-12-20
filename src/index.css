@@ -44,6 +44,10 @@
     --color-tier-full-service: var(--chart-1);
     --color-tier-referral: var(--chart-2);
     --color-tier-host: var(--chart-3);
+    --color-tier-shape-full-service: var(--tier-shape-full-service);
+    --color-tier-shape-referral: var(--tier-shape-referral);
+    --color-tier-shape-host: var(--tier-shape-host);
+    --color-badge-border: var(--badge-border);
     --color-status-new: var(--status-new);
     --color-status-new-foreground: var(--status-new-foreground);
     --color-status-new-border: var(--status-new-border);
@@ -100,6 +104,12 @@
     --chart-1: #257de0;
     --chart-2: #f47230;
     --chart-3: #00b894;
+    /* TierBadge shape fills: the chart hues, darkened only as far as 3:1+ on the card. */
+    --tier-shape-full-service: var(--chart-1);
+    --tier-shape-referral: oklch(0.66 0.177 44);
+    --tier-shape-host: oklch(0.62 0.135 172);
+    /* Neutral border for non-status badges, 3:1+ on the card. */
+    --badge-border: oklch(0.65 0.012 75);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
     /* Status pills: soft tint, dark text (7.3:1+), border 3:1+ on every surface.
@@ -157,6 +167,10 @@
     --chart-1: #338ced;
     --chart-2: #e76624;
     --chart-3: #00a888;
+    --tier-shape-full-service: var(--chart-1);
+    --tier-shape-referral: var(--chart-2);
+    --tier-shape-host: var(--chart-3);
+    --badge-border: oklch(0.53 0.012 75);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
     /* Status pills, dark: text 9.8:1+, border 3.3:1+ on every surface. */
