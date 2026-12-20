@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { CalendarDays, MapPinned, Ticket } from "lucide-react"
 import { toast } from "sonner"
@@ -46,7 +46,6 @@ export default function EventSection({
   const crm = useCrm()
   const ticket = crm.ticketForRequest(request.id)
   const [selected, setSelected] = useState<string | null>(ticket?.hostPartnerId ?? null)
-  const ticketHeading = useRef<HTMLHeadingElement>(null)
   const origin = locationFor(partner.id)
   const candidates = useMemo(() => findHosts(partner, crm.partners, locationFor), [partner, crm.partners])
   const chosen = candidates.find((c) => c.partner.id === selected)
@@ -59,7 +58,7 @@ export default function EventSection({
       description: `Host: ${chosen.partner.name}. Request moved to Waiting on agency.`,
     })
     // The button is replaced by the ticket; move focus to it so it isn't lost.
-    requestAnimationFrame(() => ticketHeading.current?.focus())
+    requestAnimationFrame(() => document.getElementById("ticket-heading")?.focus())
   }
 
   return (
@@ -81,9 +80,6 @@ export default function EventSection({
 
       {ticket && (
         <ProfileCard id="ticket-heading" icon={Ticket} title={`Support ticket ${ticket.id}`}>
-          <h3 ref={ticketHeading} tabIndex={-1} className="sr-only outline-none">
-            Support ticket {ticket.id} created
-          </h3>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
             <dt className="text-muted-foreground">Status</dt>
             <dd className="font-medium">{ticket.status}</dd>
@@ -118,7 +114,7 @@ export default function EventSection({
               />
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                  <span aria-hidden="true" className="inline-block size-3 rounded-xs bg-foreground" />
+                  <span aria-hidden="true" className="inline-block size-3.5 rounded-xs bg-foreground" />
                   Square: {partner.name} (requesting)
                 </span>
                 <span className="flex items-center gap-1.5">

@@ -27,13 +27,14 @@ export default function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="h-14 justify-center px-4">
-        <Wordmark />
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <nav aria-label="Main">
+      {/* The nav wraps the whole sidebar, so the wordmark and footer sit inside a landmark too. */}
+      <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
+        <SidebarHeader className="h-14 justify-center px-4">
+          <Wordmark />
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
               <SidebarMenu>
                 {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
                   <SidebarMenuItem key={path}>
@@ -46,15 +47,15 @@ export default function AppSidebar() {
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
-            </nav>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-      <SidebarFooter className="px-4 pb-4">
-        <Badge variant="outline" className="text-muted-foreground">
-          Fictional data
-        </Badge>
-      </SidebarFooter>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter className="px-4 pb-4">
+          <Badge variant="outline" className="text-muted-foreground">
+            Fictional data
+          </Badge>
+        </SidebarFooter>
+      </nav>
     </Sidebar>
   )
 }

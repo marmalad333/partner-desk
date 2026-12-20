@@ -51,17 +51,20 @@ export default function HostMap({ requester, candidates, selectedId, onSelect }:
       <MapContainer
         ref={nameMap}
         bounds={bounds}
-        boundsOptions={{ padding: [28, 28] }}
+        // Extra room top-left keeps pins clear of the zoom buttons.
+        boundsOptions={{ paddingTopLeft: [60, 40], paddingBottomRight: [32, 32] }}
         scrollWheelZoom={false}
         className="h-80 w-full"
       >
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={TILE_MAX_ZOOM} />
         <Marker
           position={[requester.location.lat, requester.location.lng]}
-          icon={pin('<span class="requester-pin"></span>', 18)}
+          icon={pin('<span class="requester-pin"></span>', 36)}
           keyboard={false}
           title={`${requester.name} (requesting partner)`}
-          zIndexOffset={1000}
+          // Below the host pins: a host in the same town covers the middle, and the square's
+          // corners still show around it.
+          zIndexOffset={-1000}
         />
         {candidates.map((c, i) => (
           <Marker
