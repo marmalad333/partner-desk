@@ -33,7 +33,13 @@ export default function EmailLink({ email, name }: { email: string; name: string
           {email}
         </TooltipContent>
       </Tooltip>
-      <Button variant="ghost" size="icon-xs" className="shrink-0" aria-label={`Copy ${name}'s email address`} onClick={copy}>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        className="shrink-0"
+        aria-label={`Copy ${name}'s email address`}
+        onClick={copy}
+      >
         <Copy aria-hidden="true" />
       </Button>
     </span>

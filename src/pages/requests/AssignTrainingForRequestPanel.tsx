@@ -20,10 +20,7 @@ const tierList = (m: TrainingModule) => m.tiers.join(" and ")
 export default function AssignTrainingForRequestPanel({ partner, request, open, onOpenChange }: Props) {
   const crm = useCrm()
   const assigned = crm.assignedModulesFor(partner.id)
-  const recommended = useMemo(
-    () => recommendModules(request.questions ?? [], trainingModules),
-    [request.questions],
-  )
+  const recommended = useMemo(() => recommendModules(request.questions ?? [], trainingModules), [request.questions])
   const recommendedIds = new Set(recommended.map((r) => r.module.id))
   const others = trainingModules.filter(
     (m) => !recommendedIds.has(m.id) && (m.tiers.includes(partner.tier) || assigned.includes(m.id)),
@@ -31,8 +28,7 @@ export default function AssignTrainingForRequestPanel({ partner, request, open, 
   // Recommended modules start checked, along with anything already assigned.
   const [selected, setSelected] = useState<string[]>(() => [...new Set([...assigned, ...recommendedIds])])
 
-  const toggle = (id: string, on: boolean) =>
-    setSelected((s) => (on ? [...s, id] : s.filter((m) => m !== id)))
+  const toggle = (id: string, on: boolean) => setSelected((s) => (on ? [...s, id] : s.filter((m) => m !== id)))
 
   function submit() {
     const { added, removed } = crm.assignModules(partner.id, selected, request.id)
@@ -82,9 +78,7 @@ export default function AssignTrainingForRequestPanel({ partner, request, open, 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-medium">Recommended for their questions</legend>
         {recommended.length === 0 && (
-          <p className="text-muted-foreground">
-            No module matches these questions. Pick from the list below.
-          </p>
+          <p className="text-muted-foreground">No module matches these questions. Pick from the list below.</p>
         )}
         {recommended.map(({ module: m, questions }) =>
           row(m, [

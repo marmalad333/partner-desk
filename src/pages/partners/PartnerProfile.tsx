@@ -1,22 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Link, useParams } from "react-router-dom"
-import {
-  ArrowLeft,
-  GraduationCap,
-  History,
-  Inbox,
-  MapPin,
-  Sparkles,
-  Users,
-  type LucideIcon,
-} from "lucide-react"
-import {
-  daysSinceContact,
-  locationFor,
-  moduleById,
-  type Contact,
-  type Partner,
-} from "@/data"
+import { ArrowLeft, GraduationCap, History, Inbox, MapPin, Sparkles, Users, type LucideIcon } from "lucide-react"
+import { daysSinceContact, locationFor, moduleById, type Contact, type Partner } from "@/data"
 import { calendarDaysBetween } from "@/data/dates"
 import ActivityTimeline from "@/components/app/ActivityTimeline"
 import EmailLink from "@/components/app/EmailLink"
@@ -30,6 +15,7 @@ import { contactMethodPhrase, formatDaysAgo } from "@/lib/partner-table"
 import { requestHref } from "@/lib/links"
 import { useRequestLinkState } from "@/pages/requests/navigation"
 import { useCrm } from "@/state/crm"
+import StatusPill from "@/components/app/StatusPill"
 
 const PREFERS: Record<Contact["preferredMethod"], string> = {
   call: "Prefers a call",
@@ -140,9 +126,12 @@ export default function PartnerProfile({ actions = {} }: { actions?: ProfileActi
                     <Link to={requestHref(r.id)} state={requestLinkState} className={`${linkClass} font-medium`}>
                       {r.description}
                     </Link>
-                    <p className="text-muted-foreground tabular-nums">
-                      {r.type} · {r.status} · submitted{" "}
-                      {formatDaysAgo(calendarDaysBetween(new Date(r.submittedAt), now)).toLowerCase()}
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground tabular-nums">
+                      <StatusPill status={r.status} />
+                      <span>
+                        {r.type} · submitted{" "}
+                        {formatDaysAgo(calendarDaysBetween(new Date(r.submittedAt), now)).toLowerCase()}
+                      </span>
                     </p>
                   </li>
                 ))}
@@ -198,9 +187,9 @@ export default function PartnerProfile({ actions = {} }: { actions?: ProfileActi
 
           <ProfileCard id="training-heading" icon={GraduationCap} title="Training" action={actions.assignTraining}>
             <div className="flex flex-col gap-3">
-              <p>
-                <span className="text-muted-foreground">Status: </span>
-                <span className="font-medium">{partner.trainingStatus}</span>
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground">Status:</span>
+                <StatusPill status={partner.trainingStatus} />
               </p>
               {modules.length === 0 ? (
                 <p className="text-muted-foreground">No modules assigned.</p>

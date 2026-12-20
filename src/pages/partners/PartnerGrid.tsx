@@ -5,6 +5,7 @@ import InitialAvatar from "@/components/app/InitialAvatar"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDaysAgo, sortRows, type PartnerRow, type SortKey, type SortState } from "@/lib/partner-table"
+import StatusPill from "@/components/app/StatusPill"
 
 const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "name", label: "Partner" },
@@ -98,7 +99,9 @@ export default function PartnerGrid({ rows, label, empty, heightClass = "max-h-[
               <TableCell className={cellClass}>{partner.tier}</TableCell>
               <TableCell className={cellClass}>Region {partner.region}</TableCell>
               <TableCell className={cellClass}>{formatDaysAgo(daysSince)}</TableCell>
-              <TableCell className={cellClass}>{partner.trainingStatus}</TableCell>
+              <TableCell className={cellClass}>
+                <StatusPill status={partner.trainingStatus} />
+              </TableCell>
               <TableCell className={cellClass}>{openRequests}</TableCell>
               <TableCell className={cellClass}>{partner.services.languages.join(", ")}</TableCell>
             </TableRow>

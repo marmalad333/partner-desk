@@ -14,6 +14,7 @@ import { ProfileCard } from "@/pages/partners/PartnerProfile"
 import HostMap from "@/pages/requests/HostMap"
 import { linkClass } from "@/pages/requests/PartnerSummary"
 import { useCrm } from "@/state/crm"
+import StatusPill from "@/components/app/StatusPill"
 
 const longDate = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -98,9 +99,11 @@ export default function EventSection({
 
       {ticket && (
         <ProfileCard id="ticket-heading" icon={Ticket} title={`Support ticket ${ticket.id}`}>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
             <dt className="text-muted-foreground">Status</dt>
-            <dd className="font-medium">{ticket.status}</dd>
+            <dd>
+              <StatusPill status={ticket.status} />
+            </dd>
             <dt className="text-muted-foreground">Host</dt>
             <dd>
               <Link to={partnerHref(ticket.hostPartnerId)} className={linkClass}>
@@ -117,7 +120,8 @@ export default function EventSection({
         <div className="flex flex-col gap-4">
           <p className="text-muted-foreground">
             Host partners with event space in Region {partner.region} and neighboring regions.
-            {event && ` Hosts that hold about ${attendance} people come first, then ones that are too small; nearest first.`}
+            {event &&
+              ` Hosts that hold about ${attendance} people come first, then ones that are too small; nearest first.`}
           </p>
 
           {candidates.length === 0 || !origin ? (

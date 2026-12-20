@@ -44,6 +44,21 @@
     --color-tier-full-service: var(--chart-1);
     --color-tier-referral: var(--chart-2);
     --color-tier-host: var(--chart-3);
+    --color-status-new: var(--status-new);
+    --color-status-new-foreground: var(--status-new-foreground);
+    --color-status-new-border: var(--status-new-border);
+    --color-status-progress: var(--status-progress);
+    --color-status-progress-foreground: var(--status-progress-foreground);
+    --color-status-progress-border: var(--status-progress-border);
+    --color-status-waiting: var(--status-waiting);
+    --color-status-waiting-foreground: var(--status-waiting-foreground);
+    --color-status-waiting-border: var(--status-waiting-border);
+    --color-status-done: var(--status-done);
+    --color-status-done-foreground: var(--status-done-foreground);
+    --color-status-done-border: var(--status-done-border);
+    --color-status-neutral: var(--status-neutral);
+    --color-status-neutral-foreground: var(--status-neutral-foreground);
+    --color-status-neutral-border: var(--status-neutral-border);
     --shadow-card: 0 1px 2px var(--shadow-color), 0 1px 3px var(--shadow-color);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
@@ -87,6 +102,23 @@
     --chart-3: #00b894;
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    /* Status pills: soft tint, dark text (7.3:1+), border 3:1+ on every surface.
+       State only (request, ticket, training), always with an icon and a label. Never tier. */
+    --status-new: oklch(0.95 0.025 250);
+    --status-new-foreground: oklch(0.4 0.12 258);
+    --status-new-border: oklch(0.62 0.1 255);
+    --status-progress: oklch(0.96 0.045 90);
+    --status-progress-foreground: oklch(0.42 0.09 60);
+    --status-progress-border: oklch(0.62 0.12 68);
+    --status-waiting: oklch(0.95 0.026 305);
+    --status-waiting-foreground: oklch(0.42 0.13 305);
+    --status-waiting-border: oklch(0.63 0.11 305);
+    --status-done: oklch(0.95 0.04 155);
+    --status-done-foreground: oklch(0.4 0.08 155);
+    --status-done-border: oklch(0.6 0.1 155);
+    --status-neutral: oklch(0.95 0.004 85);
+    --status-neutral-foreground: oklch(0.42 0.012 65);
+    --status-neutral-border: oklch(0.62 0.01 70);
     --radius: 0.625rem;
     --sidebar: oklch(0.965 0.009 85);
     --sidebar-foreground: oklch(0.22 0.012 60);
@@ -127,6 +159,22 @@
     --chart-3: #00a888;
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    /* Status pills, dark: text 9.8:1+, border 3.3:1+ on every surface. */
+    --status-new: oklch(0.29 0.06 255);
+    --status-new-foreground: oklch(0.88 0.06 250);
+    --status-new-border: oklch(0.62 0.1 255);
+    --status-progress: oklch(0.3 0.055 70);
+    --status-progress-foreground: oklch(0.9 0.08 85);
+    --status-progress-border: oklch(0.66 0.1 75);
+    --status-waiting: oklch(0.29 0.07 305);
+    --status-waiting-foreground: oklch(0.88 0.06 305);
+    --status-waiting-border: oklch(0.64 0.1 305);
+    --status-done: oklch(0.29 0.055 155);
+    --status-done-foreground: oklch(0.88 0.07 155);
+    --status-done-border: oklch(0.62 0.09 155);
+    --status-neutral: oklch(0.28 0.006 70);
+    --status-neutral-foreground: oklch(0.88 0.008 85);
+    --status-neutral-border: oklch(0.6 0.01 70);
     --sidebar: oklch(0.2 0.009 70);
     --sidebar-foreground: oklch(0.96 0.006 85);
     --sidebar-primary: oklch(0.74 0.1 190);

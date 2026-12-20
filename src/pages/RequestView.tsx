@@ -14,6 +14,7 @@ import TrainingSection from "@/pages/requests/TrainingSection"
 import EventSection from "@/pages/requests/EventSection"
 import type { ListReturnState, RequestNavState } from "@/pages/requests/navigation"
 import { useCrm } from "@/state/crm"
+import StatusPill from "@/components/app/StatusPill"
 
 const fullDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" })
 
@@ -87,12 +88,11 @@ export default function RequestView() {
           >
             {title}
           </h1>
-          <p className="tabular-nums">
-            <span className="text-muted-foreground">Status: </span>
-            <span className="font-semibold">{request.status}</span>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+            <span className="sr-only">Status: </span>
+            <StatusPill status={request.status} />
             <span className="text-muted-foreground">
-              {" "}
-              · Submitted <time dateTime={request.submittedAt}>{fullDate.format(submitted)}</time> (
+              Submitted <time dateTime={request.submittedAt}>{fullDate.format(submitted)}</time> (
               {formatDaysAgo(calendarDaysBetween(submitted, now)).toLowerCase()}) · {formatRequestId(request.id)}
             </span>
           </p>
@@ -153,4 +153,3 @@ export default function RequestView() {
     </>
   )
 }
-

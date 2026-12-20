@@ -3,18 +3,12 @@ import { Link } from "react-router-dom"
 import type { PartnerRequest } from "@/data"
 import { calendarDaysBetween } from "@/data/dates"
 import InitialAvatar from "@/components/app/InitialAvatar"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatDaysAgo } from "@/lib/partner-table"
 import { requestHref } from "@/lib/links"
 import { requestLinkId, useOpenRequest } from "@/pages/requests/navigation"
+import StatusPill from "@/components/app/StatusPill"
 
 const cellClass = "h-10 border-b px-3 py-0 text-left"
 
@@ -157,8 +151,8 @@ export default function RequestTable<T extends string>({
                         {formatDaysAgo(calendarDaysBetween(submitted, now))}
                       </time>
                     </TableCell>
-                    <TableCell className={`${cellClass} ${r.status === "New" ? "font-semibold" : ""}`}>
-                      {r.status}
+                    <TableCell className={cellClass}>
+                      <StatusPill status={r.status} />
                     </TableCell>
                   </TableRow>
                 )

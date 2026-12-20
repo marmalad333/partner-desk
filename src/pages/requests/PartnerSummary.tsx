@@ -44,7 +44,10 @@ export default function PartnerSummary({ partner, now, action }: { partner: Part
               <Badge variant="outline">Primary</Badge>
             </p>
             <p className="text-muted-foreground">{primary.role}</p>
-            <a href={`tel:${primary.phone.replace(/[^\d]/g, "")}`} className={`${linkClass} flex items-center gap-1.5 tabular-nums`}>
+            <a
+              href={`tel:${primary.phone.replace(/[^\d]/g, "")}`}
+              className={`${linkClass} flex items-center gap-1.5 tabular-nums`}
+            >
               <Phone aria-hidden="true" className="size-3.5" />
               <span>
                 <span className="sr-only">Call </span>

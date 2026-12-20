@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ProfileCard } from "@/pages/partners/PartnerProfile"
 import AssignTrainingForRequestPanel from "@/pages/requests/AssignTrainingForRequestPanel"
 import { useCrm } from "@/state/crm"
+import StatusPill from "@/components/app/StatusPill"
 
 export default function TrainingSection({ partner, request }: { partner: Partner; request: PartnerRequest }) {
   const crm = useCrm()
@@ -42,9 +43,9 @@ export default function TrainingSection({ partner, request }: { partner: Partner
         }
       >
         <div className="flex flex-col gap-2">
-          <p>
-            <span className="text-muted-foreground">Partner training status: </span>
-            <span className="font-medium">{partner.trainingStatus}</span>
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground">Partner training status:</span>
+            <StatusPill status={partner.trainingStatus} />
           </p>
           {assigned.length === 0 ? (
             <p className="text-muted-foreground">No modules assigned yet.</p>
@@ -64,13 +65,7 @@ export default function TrainingSection({ partner, request }: { partner: Partner
         </div>
       </ProfileCard>
 
-      <AssignTrainingForRequestPanel
-        key={key}
-        partner={partner}
-        request={request}
-        open={open}
-        onOpenChange={setOpen}
-      />
+      <AssignTrainingForRequestPanel key={key} partner={partner} request={request} open={open} onOpenChange={setOpen} />
     </>
   )
 }
