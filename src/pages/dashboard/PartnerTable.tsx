@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
-import { partners } from "@/data"
+import { useCrm } from "@/state/crm"
 import InitialAvatar from "@/components/app/InitialAvatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -40,7 +40,8 @@ export default function PartnerTable({ now }: { now: Date }) {
   const [sort, setSort] = useState<SortState>({ key: "name", dir: "asc" })
   const searchRef = useRef<HTMLInputElement>(null)
 
-  const allRows = useMemo(() => toRows(partners, now), [now])
+  const { partners } = useCrm()
+  const allRows = useMemo(() => toRows(partners, now), [partners, now])
   const visible = useMemo(
     () => sortRows(allRows.filter((r) => matchesSearch(r.partner, query)), sort),
     [allRows, query, sort],

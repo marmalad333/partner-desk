@@ -17,6 +17,7 @@ import {
 import CoverageChart from "@/pages/dashboard/CoverageChart"
 import TrainingProgress from "@/pages/dashboard/TrainingProgress"
 import PageHeader from "@/components/app/PageHeader"
+import { useCrm } from "@/state/crm"
 import RequestSheet from "@/pages/dashboard/RequestSheet"
 import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
 import SummaryCards, { type SummaryItem } from "@/pages/dashboard/SummaryCards"
@@ -50,6 +51,8 @@ function goTo(el: HTMLElement | null) {
 export default function Dashboard() {
   // "Now" is fixed for the life of the page so relative dates don't shift between renders.
   const [now] = useState(() => new Date())
+  // Partner details in the request panel include edits made on profiles (contact, last contact).
+  const crm = useCrm()
   const [overrides, setOverrides] = useState<StatusOverrides>({})
   const [filter, setFilter] = useState<QueueFilter>("All")
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -69,7 +72,7 @@ export default function Dashboard() {
   const queue = useMemo(() => openQueue(liveRequests), [liveRequests])
 
   const selected = liveRequests.find((r) => r.id === selectedId) ?? null
-  const selectedPartner = selected ? (partnerById.get(selected.partnerId) ?? null) : null
+  const selectedPartner = selected ? (crm.partnerById.get(selected.partnerId) ?? null) : null
 
   function setStatus(id: string, status: RequestStatus) {
     setOverrides((o) => ({ ...o, [id]: status }))
