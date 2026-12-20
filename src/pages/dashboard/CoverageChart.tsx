@@ -1,3 +1,5 @@
+import { Map as MapIcon } from "lucide-react"
+import SectionHeading from "@/components/app/SectionHeading"
 import { forwardRef, useState } from "react"
 import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts"
 import { TIERS, type Region, type Tier } from "@/data"
@@ -45,14 +47,9 @@ const CoverageChart = forwardRef<HTMLHeadingElement, Props>(function CoverageCha
     <Card>
       <section aria-labelledby="coverage-heading" className="flex flex-col gap-3">
         <CardHeader>
-          <h2
-            id="coverage-heading"
-            ref={headingRef}
-            tabIndex={-1}
-            className="scroll-mt-4 rounded-sm text-base font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
+          <SectionHeading id="coverage-heading" ref={headingRef} icon={MapIcon}>
             Partner coverage by region
-          </h2>
+          </SectionHeading>
           <p className="text-sm text-muted-foreground">Partners per region, by tier</p>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

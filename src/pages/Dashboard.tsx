@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from "react"
+import { Link } from "react-router-dom"
+import { ArrowRight, GraduationCap, Hourglass, Inbox, MapPinOff } from "lucide-react"
 import { partners, requests, type RequestStatus } from "@/data"
 import {
   coverageByRegion,
@@ -14,7 +16,7 @@ import {
 } from "@/lib/dashboard"
 import CoverageChart from "@/pages/dashboard/CoverageChart"
 import TrainingProgress from "@/pages/dashboard/TrainingProgress"
-import PartnerTable from "@/pages/dashboard/PartnerTable"
+import PageHeader from "@/components/app/PageHeader"
 import RequestSheet from "@/pages/dashboard/RequestSheet"
 import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
 import SummaryCards, { type SummaryItem } from "@/pages/dashboard/SummaryCards"
@@ -83,6 +85,7 @@ export default function Dashboard() {
     {
       key: "new",
       label: "New requests",
+      icon: Inbox,
       value: summary.byStatus.New,
       context: `${summary.newToday} came in today`,
       onSelect: () => showRequests("New"),
@@ -90,6 +93,7 @@ export default function Dashboard() {
     {
       key: "waiting",
       label: "Waiting on agency",
+      icon: Hourglass,
       value: waiting,
       context:
         summary.oldestWaitingDays === null
@@ -100,6 +104,7 @@ export default function Dashboard() {
     {
       key: "trained",
       label: "Partners fully trained",
+      icon: GraduationCap,
       value: fullyTrained,
       context: `of ${partners.length} partners`,
       onSelect: () => goTo(trainingHeading.current),
@@ -107,6 +112,7 @@ export default function Dashboard() {
     {
       key: "gaps",
       label: "Regions with no Full-service partner",
+      icon: MapPinOff,
       value: coverageGaps.length,
       context: coverageGaps.length ? formatRegionList(coverageGaps) : "Every region has one",
       onSelect: () => goTo(coverageHeading.current),
@@ -115,51 +121,56 @@ export default function Dashboard() {
 
   return (
     <>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{greeting(now)}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            <time dateTime={localDate(now)}>{dateFormat.format(now)}</time>
-          </p>
-          <p className="mt-3 tabular-nums">
-            {pluralize(summary.newToday, "new request")} today · {waiting} waiting on the agency
-          </p>
-        </div>
+      <PageHeader title={greeting(now)}>
+        <p className="text-muted-foreground">
+          <time dateTime={localDate(now)}>{dateFormat.format(now)}</time>
+        </p>
+        <p className="mt-2 tabular-nums">
+          {pluralize(summary.newToday, "new request")} today · {waiting} waiting on the agency
+        </p>
+      </PageHeader>
 
-        <SummaryCards items={cards} />
+      <SummaryCards items={cards} />
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <RequestsQueue
-            ref={requestsHeading}
-            queue={queue}
-            summary={summary}
-            partnerName={(id) => partnerById.get(id)?.name ?? "Unknown partner"}
-            filter={filter}
-            onFilterChange={setFilter}
-            selectedId={selectedId}
-            onOpen={openRequest}
-            now={now}
-          />
-          <div className="flex min-w-0 flex-col gap-8">
-            <CoverageChart ref={coverageHeading} coverage={coverage} gaps={coverageGaps} />
-            <TrainingProgress ref={trainingHeading} training={training} />
-          </div>
-        </div>
-
-        <PartnerTable now={now} />
-
-        <RequestSheet
-          request={selected}
-          partner={selectedPartner}
-          onOpenChange={(open) => !open && setSelectedId(null)}
-          onSetStatus={setStatus}
-          onReturnFocus={() => {
-            // The row may have left the current filter after a status change; fall back to the heading.
-            const id = lastOpenedId.current
-            const button = id ? document.getElementById(requestButtonId(id)) : null
-            ;(button ?? requestsHeading.current)?.focus()
-          }}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <RequestsQueue
+          ref={requestsHeading}
+          queue={queue}
+          summary={summary}
+          partnerName={(id) => partnerById.get(id)?.name ?? "Unknown partner"}
+          filter={filter}
+          onFilterChange={setFilter}
+          selectedId={selectedId}
+          onOpen={openRequest}
           now={now}
         />
+        <div className="flex min-w-0 flex-col gap-8">
+          <CoverageChart ref={coverageHeading} coverage={coverage} gaps={coverageGaps} />
+          <TrainingProgress ref={trainingHeading} training={training} />
+        </div>
+      </div>
+
+      <Link
+        to="/partners"
+        className="flex w-fit items-center gap-1.5 rounded-sm font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        View all partners
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
+
+      <RequestSheet
+        request={selected}
+        partner={selectedPartner}
+        onOpenChange={(open) => !open && setSelectedId(null)}
+        onSetStatus={setStatus}
+        onReturnFocus={() => {
+          // The row may have left the current filter after a status change; fall back to the heading.
+          const id = lastOpenedId.current
+          const button = id ? document.getElementById(requestButtonId(id)) : null
+          ;(button ?? requestsHeading.current)?.focus()
+        }}
+        now={now}
+      />
     </>
   )
 }

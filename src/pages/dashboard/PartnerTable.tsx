@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { partners } from "@/data"
+import InitialAvatar from "@/components/app/InitialAvatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -32,7 +33,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
 ]
 
 // Separate borders so the sticky header keeps its bottom border while scrolling.
-const cellClass = "h-10 border-b px-3 text-left"
+const cellClass = "h-10 border-b px-3 py-0 text-left"
 
 export default function PartnerTable({ now }: { now: Date }) {
   const [query, setQuery] = useState("")
@@ -55,10 +56,7 @@ export default function PartnerTable({ now }: { now: Date }) {
   }
 
   return (
-    <section aria-labelledby="all-partners-heading" className="flex flex-col gap-4">
-      <h2 id="all-partners-heading" className="text-lg font-semibold tracking-tight">
-        All partners
-      </h2>
+    <section aria-label="All partners" className="flex flex-col gap-4">
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex w-full max-w-sm flex-col gap-1.5">
@@ -87,7 +85,7 @@ export default function PartnerTable({ now }: { now: Date }) {
           role: "region",
           "aria-label": "Partners table",
           className:
-            "max-h-[70svh] overflow-auto rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+            "max-h-[70svh] overflow-auto rounded-lg border bg-card shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         }}
         className="border-separate border-spacing-0 tabular-nums"
       >
@@ -100,7 +98,7 @@ export default function PartnerTable({ now }: { now: Date }) {
                 <TableHead
                   key={col.key}
                   aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
-                  className={`${cellClass} sticky top-0 z-10 bg-background`}
+                  className={`${cellClass} sticky top-0 z-10 bg-card`}
                 >
                   <Button
                     variant="ghost"
@@ -132,7 +130,12 @@ export default function PartnerTable({ now }: { now: Date }) {
           ) : (
             visible.map(({ partner, daysSince, openRequests }) => (
               <TableRow key={partner.id}>
-                <TableCell className={`${cellClass} font-medium`}>{partner.name}</TableCell>
+                <TableCell className={`${cellClass} font-medium`}>
+                  <span className="flex items-center gap-2">
+                    <InitialAvatar name={partner.name} />
+                    {partner.name}
+                  </span>
+                </TableCell>
                 <TableCell className={cellClass}>{partner.tier}</TableCell>
                 <TableCell className={cellClass}>Region {partner.region}</TableCell>
                 <TableCell className={cellClass}>{formatDaysAgo(daysSince)}</TableCell>

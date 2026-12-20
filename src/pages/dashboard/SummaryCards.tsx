@@ -1,9 +1,11 @@
 import { useId } from "react"
+import type { LucideIcon } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export interface SummaryItem {
   key: string
   label: string
+  icon: LucideIcon
   value: number
   context: string
   onSelect: () => void
@@ -25,12 +27,14 @@ export default function SummaryCards({ items }: { items: SummaryItem[] }) {
 
 function SummaryCard({ item }: { item: SummaryItem }) {
   const id = useId()
+  const Icon = item.icon
   return (
     // The button stretches over the whole card (after:inset-0), so the card is one click target
     // and one tab stop, while the number and context stay outside the button's name.
-    <Card size="sm" className="relative w-full gap-1 transition-colors hover:bg-muted/50 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+    <Card size="sm" className="relative w-full gap-1 transition-colors hover:bg-accent/40 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
       <CardHeader>
-        <CardTitle>
+        <CardTitle className="flex items-start gap-2">
+          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
           <button
             type="button"
             onClick={item.onSelect}

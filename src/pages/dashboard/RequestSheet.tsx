@@ -2,6 +2,7 @@ import { useRef, useState } from "react"
 import type { Partner, PartnerRequest, RequestStatus } from "@/data"
 import { daysSinceContact } from "@/data"
 import { calendarDaysBetween } from "@/data/dates"
+import InitialAvatar from "@/components/app/InitialAvatar"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -69,7 +70,10 @@ export default function RequestSheet({ request, partner, onOpenChange, onSetStat
         {request && partner && (
           <>
             <SheetHeader>
-              <SheetTitle>{partner.name}</SheetTitle>
+              <div className="flex items-center gap-3">
+                <InitialAvatar name={partner.name} size="default" />
+                <SheetTitle>{partner.name}</SheetTitle>
+              </div>
               <SheetDescription className="tabular-nums">
                 {request.type} request · submitted{" "}
                 {formatDaysAgo(calendarDaysBetween(new Date(request.submittedAt), now)).toLowerCase()}
@@ -99,16 +103,19 @@ export default function RequestSheet({ request, partner, onOpenChange, onSetStat
                   </dd>
                   <dt className="text-muted-foreground">Contact</dt>
                   <dd className="flex min-w-0 flex-col gap-0.5">
-                    <span>{partner.contact.name}</span>
+                    <span className="flex items-center gap-2">
+                      <InitialAvatar name={partner.contact.name} />
+                      {partner.contact.name}
+                    </span>
                     <a
                       href={`mailto:${partner.contact.email}`}
-                      className="truncate rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="truncate rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       {partner.contact.email}
                     </a>
                     <a
                       href={`tel:${partner.contact.phone.replace(/[^\d]/g, "")}`}
-                      className="w-fit rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="w-fit rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       {partner.contact.phone}
                     </a>

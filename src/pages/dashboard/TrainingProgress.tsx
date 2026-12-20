@@ -1,4 +1,6 @@
 import { forwardRef } from "react"
+import { GraduationCap } from "lucide-react"
+import SectionHeading from "@/components/app/SectionHeading"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import type { TierTraining } from "@/lib/dashboard"
@@ -11,14 +13,9 @@ const TrainingProgress = forwardRef<HTMLHeadingElement, { training: TierTraining
       <Card>
         <section aria-labelledby="training-heading" className="flex flex-col gap-3">
           <CardHeader>
-            <h2
-              id="training-heading"
-              ref={headingRef}
-              tabIndex={-1}
-              className="scroll-mt-4 rounded-sm text-base font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
+            <SectionHeading id="training-heading" ref={headingRef} icon={GraduationCap}>
               Training progress by tier
-            </h2>
+            </SectionHeading>
             <p className="text-sm text-muted-foreground">Partners with training complete</p>
           </CardHeader>
           <CardContent>

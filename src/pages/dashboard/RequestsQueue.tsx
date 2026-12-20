@@ -1,3 +1,6 @@
+import { Inbox } from "lucide-react"
+import InitialAvatar from "@/components/app/InitialAvatar"
+import SectionHeading from "@/components/app/SectionHeading"
 import { forwardRef } from "react"
 import type { PartnerRequest } from "@/data"
 import { Button } from "@/components/ui/button"
@@ -20,7 +23,7 @@ export const requestButtonId = (id: string) => `open-request-${id}`
 
 const FILTERS: QueueFilter[] = ["All", ...OPEN_STATUSES]
 
-const cellClass = "h-10 border-b px-3 text-left"
+const cellClass = "h-10 border-b px-3 py-0 text-left"
 
 const fullDate = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -50,14 +53,9 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
 
   return (
     <section aria-labelledby="requests-heading" className="flex min-w-0 flex-col gap-3">
-      <h2
-        id="requests-heading"
-        ref={headingRef}
-        tabIndex={-1}
-        className="scroll-mt-4 rounded-sm text-lg font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
+      <SectionHeading id="requests-heading" ref={headingRef} icon={Inbox}>
         Requests
-      </h2>
+      </SectionHeading>
 
       {/* On wide screens the table takes no height of its own (h-0) and grows to fill the
           column, so the right column sets the row height and both columns end together. */}
@@ -82,14 +80,14 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
               role: "region",
               "aria-label": "Open requests table",
               className:
-                "max-h-[28rem] overflow-auto rounded-lg border lg:h-0 lg:max-h-none lg:min-h-80 lg:grow lg:basis-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "max-h-[28rem] overflow-auto rounded-lg border bg-card shadow-card lg:h-0 lg:max-h-none lg:min-h-80 lg:grow lg:basis-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
             }}
             className="border-separate border-spacing-0 tabular-nums"
           >
             <TableHeader className="[&_tr]:border-0">
               <TableRow className="hover:bg-transparent">
                 {["Partner", "Type", "Submitted", "Status"].map((label) => (
-                  <TableHead key={label} className={`${cellClass} sticky top-0 z-10 bg-background`}>
+                  <TableHead key={label} className={`${cellClass} sticky top-0 z-10 bg-card`}>
                     {label}
                   </TableHead>
                 ))}
@@ -118,7 +116,7 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
                       <TableCell className={`${cellClass} w-[40%] max-w-0 min-w-44`}>
                         <Button
                           variant="link"
-                          className="h-auto max-w-full justify-start truncate p-0 font-medium text-foreground"
+                          className="h-auto max-w-full justify-start gap-2 truncate p-0 font-medium text-foreground"
                           id={requestButtonId(r.id)}
                           aria-haspopup="dialog"
                           onClick={(e) => {
@@ -126,6 +124,7 @@ const RequestsQueue = forwardRef<HTMLHeadingElement, Props>(function RequestsQue
                             onOpen(r.id)
                           }}
                         >
+                          <InitialAvatar name={partnerName(r.partnerId)} />
                           <span className="truncate">{partnerName(r.partnerId)}</span>
                         </Button>
                       </TableCell>
