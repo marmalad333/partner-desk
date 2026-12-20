@@ -9,10 +9,11 @@ import { NAV_ITEMS } from "@/config/nav"
 
 /** Narrow screens: a top bar with the wordmark and a button that opens the nav in a Sheet. */
 function MobileTopBar() {
-  const { openMobile, setOpenMobile } = useSidebar()
+  const { openMobile, setOpenMobile, mobileTriggerRef } = useSidebar()
   return (
     <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-card px-2 md:hidden">
       <Button
+        ref={mobileTriggerRef}
         variant="ghost"
         size="icon"
         aria-label="Open navigation menu"
