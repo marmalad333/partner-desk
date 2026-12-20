@@ -18,7 +18,7 @@ import { useCrm } from "@/state/crm"
 
 // Underlined: these links sit inside sentences, so color alone wouldn't mark them.
 const link =
-  "rounded-sm text-link underline decoration-1 underline-offset-2 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/50"
+  "rounded-sm text-link underline decoration-1 underline-offset-2 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/75"
 
 function Item({ icon: Icon, children, when }: { icon: LucideIcon; children: React.ReactNode; when: string }) {
   return (

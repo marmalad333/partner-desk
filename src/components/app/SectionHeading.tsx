@@ -15,7 +15,7 @@ const SectionHeading = forwardRef<HTMLHeadingElement, Props>(function SectionHea
       id={id}
       ref={ref}
       tabIndex={-1}
-      className="flex scroll-mt-4 items-center gap-2 rounded-sm text-base font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="flex scroll-mt-4 items-center gap-2 rounded-sm text-base font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/75"
     >
       <Icon aria-hidden="true" className="size-4 text-primary" />
       {children}

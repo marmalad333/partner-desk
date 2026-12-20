@@ -78,7 +78,7 @@ export default function ActivityTimeline({
                   <Link
                     to={requestHref(request.id)}
                     state={linkState}
-                    className="rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/75"
                   >
                     {request.type} request
                   </Link>

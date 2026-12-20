@@ -160,7 +160,7 @@ export default function Dashboard() {
 
       <Link
         to="/partners"
-        className="flex w-fit items-center gap-1.5 rounded-sm font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex w-fit items-center gap-1.5 rounded-sm font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/75"
       >
         View all partners
         <ArrowRight aria-hidden="true" className="size-4" />

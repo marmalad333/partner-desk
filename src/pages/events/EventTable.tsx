@@ -30,7 +30,7 @@ export default function EventTable({ groups, label, now }: { groups: EventGroup[
         role: "region",
         "aria-label": label,
         className:
-          "overflow-x-auto rounded-lg bg-card shadow-card ring-1 ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          "overflow-x-auto rounded-lg bg-card shadow-card ring-1 ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring/75",
       }}
       className="tabular-nums"
     >
@@ -71,7 +71,7 @@ export default function EventTable({ groups, label, now }: { groups: EventGroup[
                   {host ? (
                     <Link
                       to={partnerHref(host.id)}
-                      className="rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/75"
                     >
                       {host.name}
                     </Link>

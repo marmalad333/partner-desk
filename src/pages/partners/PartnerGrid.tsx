@@ -45,7 +45,7 @@ export default function PartnerGrid({ rows, label, empty, heightClass = "max-h-[
         tabIndex: 0,
         role: "region",
         "aria-label": label,
-        className: `${heightClass} overflow-auto rounded-lg border bg-card shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50`,
+        className: `${heightClass} overflow-auto rounded-lg border bg-card shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/75`,
       }}
       className="border-separate border-spacing-0 tabular-nums"
     >
@@ -89,7 +89,7 @@ export default function PartnerGrid({ rows, label, empty, heightClass = "max-h-[
               <TableCell className={`${cellClass} font-medium`}>
                 <Link
                   to={`/partners/${partner.id}`}
-                  className="flex w-fit items-center gap-2 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex w-fit items-center gap-2 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/75"
                 >
                   <InitialAvatar name={partner.name} />
                   {partner.name}

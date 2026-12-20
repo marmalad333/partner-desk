@@ -37,7 +37,7 @@ const PREFERS: Record<Contact["preferredMethod"], string> = {
 }
 
 const linkClass =
-  "w-fit rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+  "w-fit rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/75"
 
 /** A card with an icon heading and an optional action next to it. */
 export function ProfileCard({

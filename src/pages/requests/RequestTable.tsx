@@ -102,7 +102,7 @@ export default function RequestTable<T extends string>({
             // the column, so the column beside it sets the height and both end together.
             className: `${
               fill ? "max-h-[28rem] lg:h-0 lg:max-h-none lg:min-h-80 lg:grow lg:basis-0" : "max-h-[70svh]"
-            } overflow-auto rounded-lg border bg-card shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50`,
+            } overflow-auto rounded-lg border bg-card shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/75`,
           }}
           className="border-separate border-spacing-0 tabular-nums"
         >
@@ -145,7 +145,7 @@ export default function RequestTable<T extends string>({
                           e.preventDefault()
                           openRequest(r.id)
                         }}
-                        className="flex max-w-full items-center gap-2 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="flex max-w-full items-center gap-2 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/75"
                       >
                         <InitialAvatar name={name} />
                         <span className="truncate">{name}</span>

@@ -73,7 +73,7 @@ export default function Pipeline() {
         role="region"
         aria-label="Pipeline board"
         tabIndex={0}
-        className="-mx-1 overflow-x-auto rounded-lg px-1 pb-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-mx-1 overflow-x-auto rounded-lg px-1 pb-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/75"
       >
         <div className="grid grid-cols-1 gap-4 md:w-max md:grid-cols-[repeat(5,15rem)] xl:w-auto xl:grid-cols-5">
           {columns.map(({ stage, cards }) => {

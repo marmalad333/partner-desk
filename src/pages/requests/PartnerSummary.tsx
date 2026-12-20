@@ -10,7 +10,7 @@ import { useCrm } from "@/state/crm"
 import type { ReactNode } from "react"
 
 export const linkClass =
-  "w-fit rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+  "w-fit rounded-sm text-link underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/75"
 
 /** The requesting partner at a glance: who they are and how to reach the primary contact. */
 export default function PartnerSummary({ partner, now, action }: { partner: Partner; now: Date; action?: ReactNode }) {

@@ -139,7 +139,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/75;
     }
   body {
     @apply bg-background text-sm text-foreground;
