@@ -18,5 +18,16 @@ Today there is no tool. Partner info lives in spreadsheets, email, and notes.
 - Dense but scannable: 40px rows, tabular numbers, left-aligned text.
 - Prefer side panels over modals; never block the table.
 
+## Visual direction
+Civic, warm, and trustworthy: a well-made public-service tool, not a generic SaaS template. All values live as theme tokens in src/index.css (light and dark). Never add a hex or oklch value in a component.
+- Surfaces: `bg-background` (warm off-white) for the page, `bg-card` (white) with `ring-1 ring-border shadow-card` for cards and table containers. `bg-sidebar` for the nav.
+- Accent: one deep teal, `primary`, for primary actions, links (`text-link`), focus rings (`ring`), the active nav bar, and icons. No second accent color.
+- Tier colors (`chart-1` blue Full-service, `chart-2` orange Referral, `chart-3` green Host; aliases `tier-*`) are for data only: charts and legends. Never for UI chrome, text, or badges. Tier stays plain text in tables.
+- Contrast: every text token meets WCAG AA on every surface (muted-foreground 6:1+, teal 5.9:1+, white on teal 6.8:1). Recheck with a contrast script when changing a token.
+- Type: page titles `text-2xl font-semibold` (24px) via `PageHeader`; section titles `text-base font-semibold` (16px) with a Lucide icon via `SectionHeading`; body `text-sm` (14px, the body default); `tabular-nums` on numbers.
+- Icons: Lucide only, `aria-hidden`, `text-primary` on summary cards and section headings. Nav items get one icon each, set in src/config/nav.ts.
+- People and partners: `InitialAvatar` (initials, neutral fill, never tier-colored, hidden from screen readers since the name is beside it).
+- App shell: every app page renders inside `AppShell` (sidebar on wide screens, top bar plus menu Sheet below 768px). Add pages to src/config/nav.ts. The current page is marked by `aria-current`, semibold text, and a teal indicator bar, not color alone. The landing page and /before stay outside the shell.
+
 ## Workflow
 - Show a plan before multi-file changes. Commit after each working step.
