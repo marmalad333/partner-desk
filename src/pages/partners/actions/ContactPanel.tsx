@@ -2,7 +2,15 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { PREFERRED_METHODS, type Contact, type Partner, type PreferredMethod } from "@/data"
 import FormField from "@/components/app/FormField"
-import { focusFirstInvalid } from "@/lib/forms"
+import {
+  EMAIL_ERROR,
+  EMAIL_HINT,
+  FICTIONAL_EMAIL,
+  FICTIONAL_PHONE,
+  focusFirstInvalid,
+  PHONE_ERROR,
+  PHONE_HINT,
+} from "@/lib/forms"
 import SidePanel from "@/components/app/SidePanel"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -12,10 +20,6 @@ import { useCrm } from "@/state/crm"
 
 const METHOD_LABEL: Record<PreferredMethod, string> = { call: "Call", email: "Email", text: "Text" }
 
-// Everything in Partner Desk is fictional, so the form only accepts fictional contact details.
-const PHONE = /^\(\d{3}\) 555-01\d{2}$/
-const EMAIL = /^[^\s@]+@([a-z0-9-]+\.)*example\.org$/i
-
 type Fields = { name: string; role: string; email: string; phone: string }
 type Errors = Partial<Record<keyof Fields, string>>
 
@@ -24,9 +28,9 @@ function validateContact(f: Fields): Errors {
   if (!f.name.trim()) e.name = "Enter the contact's name."
   if (!f.role.trim()) e.role = "Enter their role, like Case manager."
   if (!f.email.trim()) e.email = "Enter an email address."
-  else if (!EMAIL.test(f.email.trim())) e.email = "Use an email address ending in example.org."
+  else if (!FICTIONAL_EMAIL.test(f.email.trim())) e.email = EMAIL_ERROR
   if (!f.phone.trim()) e.phone = "Enter a phone number."
-  else if (!PHONE.test(f.phone.trim())) e.phone = "Use the format (616) 555-0123, with 555-0100 to 555-0199."
+  else if (!FICTIONAL_PHONE.test(f.phone.trim())) e.phone = PHONE_ERROR
   return e
 }
 
@@ -92,10 +96,10 @@ export default function ContactPanel({ partner, contact, open, onOpenChange }: P
       <FormField id="contact-role" label="Role" error={errors.role}>
         <Input autoComplete="off" value={fields.role} onChange={set("role")} />
       </FormField>
-      <FormField id="contact-email" label="Email" hint="Fictional addresses only: ending in example.org." error={errors.email}>
+      <FormField id="contact-email" label="Email" hint={EMAIL_HINT} error={errors.email}>
         <Input type="email" autoComplete="off" value={fields.email} onChange={set("email")} />
       </FormField>
-      <FormField id="contact-phone" label="Phone" hint="Fictional numbers only: (NNN) 555-0100 to 555-0199." error={errors.phone}>
+      <FormField id="contact-phone" label="Phone" hint={PHONE_HINT} error={errors.phone}>
         <Input type="tel" autoComplete="off" value={fields.phone} onChange={set("phone")} />
       </FormField>
       <div className="flex flex-col gap-1.5">

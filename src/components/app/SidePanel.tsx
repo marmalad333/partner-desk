@@ -18,6 +18,8 @@ interface Props {
   /** Return true when the form saved; the panel then closes. */
   onSubmit: () => boolean
   children: ReactNode
+  /** Where focus goes on close if the opener is gone, e.g. its card moved to another column. */
+  fallbackFocus?: () => HTMLElement | null | undefined
 }
 
 /**
@@ -25,7 +27,16 @@ interface Props {
  * Opening focuses the first field; closing (Save, Cancel, Escape, or X) returns focus to
  * whatever opened the panel. Clicking elsewhere on the page doesn't throw away what's typed.
  */
-export default function SidePanel({ open, onOpenChange, title, description, submitLabel, onSubmit, children }: Props) {
+export default function SidePanel({
+  open,
+  onOpenChange,
+  title,
+  description,
+  submitLabel,
+  onSubmit,
+  children,
+  fallbackFocus,
+}: Props) {
   const returnTo = useRef<HTMLElement | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
@@ -46,7 +57,9 @@ export default function SidePanel({ open, onOpenChange, title, description, subm
         }}
         onCloseAutoFocus={(e) => {
           e.preventDefault()
-          returnTo.current?.focus()
+          const opener = returnTo.current
+          if (opener?.isConnected) opener.focus()
+          else fallbackFocus?.()?.focus()
         }}
         onInteractOutside={(e) => e.preventDefault()}
       >
