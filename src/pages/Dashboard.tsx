@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { ArrowRight, GraduationCap, Hourglass, Inbox, MapPinOff } from "lucide-react"
-import { partners, requests, type RequestStatus } from "@/data"
+import { currentUser, partners, requests, type RequestStatus } from "@/data"
 import {
   coverageByRegion,
   formatRegionList,
@@ -121,7 +121,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title={greeting(now)}>
+      <PageHeader title={`${greeting(now)}, ${currentUser.firstName}`}>
         <p className="text-muted-foreground">
           <time dateTime={localDate(now)}>{dateFormat.format(now)}</time>
         </p>
