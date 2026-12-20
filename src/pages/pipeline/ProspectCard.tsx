@@ -66,7 +66,8 @@ const ProspectCard = forwardRef<HTMLButtonElement, Props>(function ProspectCard(
         </div>
       </dl>
       <div className="mt-1 flex flex-wrap gap-2">
-        <DropdownMenu>
+        {/* Not modal: the rest of the page stays available to screen readers while it's open. */}
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button ref={moveRef} variant="outline" size="sm" aria-label={`Move ${p.orgName} to another stage`}>
               Move to…

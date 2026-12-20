@@ -61,7 +61,11 @@ export default function HostPicker({ value, onChange, ...field }: Props) {
           <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-0">
+      <PopoverContent
+        align="start"
+        aria-label="Choose a host partner"
+        className="w-(--radix-popover-trigger-width) p-0"
+      >
         <Command>
           <CommandInput placeholder="Search by name, city, or region" />
           <CommandList>

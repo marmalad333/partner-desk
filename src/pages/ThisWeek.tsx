@@ -67,16 +67,21 @@ export default function ThisWeek() {
       </div>
 
       <section aria-label="Week at a glance">
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
           {stats.map((s) => (
-            <Card key={s.label} className="py-4">
-              <CardContent className="flex flex-col-reverse gap-1 px-4">
-                <dt className="text-muted-foreground">{s.label}</dt>
-                <dd className="text-3xl font-semibold tabular-nums">{s.value}</dd>
-              </CardContent>
-            </Card>
+            <li key={s.label} className="flex">
+              <Card className="flex-1 py-4">
+                <CardContent className="px-4">
+                  {/* Label first in the markup, number shown on top. */}
+                  <dl className="flex flex-col-reverse gap-1">
+                    <dt className="text-muted-foreground">{s.label}</dt>
+                    <dd className="text-3xl font-semibold tabular-nums">{s.value}</dd>
+                  </dl>
+                </CardContent>
+              </Card>
+            </li>
           ))}
-        </dl>
+        </ul>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
