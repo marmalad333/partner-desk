@@ -1,9 +1,18 @@
 import { Route, Routes } from "react-router-dom"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import AppShell from "@/components/app/AppShell"
+import { NAV_ITEMS } from "@/config/nav"
 import Landing from "@/pages/Landing"
 import Before from "@/pages/Before"
 import Dashboard from "@/pages/Dashboard"
+import Partners from "@/pages/Partners"
+import Placeholder from "@/pages/Placeholder"
 import NotFound from "@/pages/NotFound"
+
+const BUILT: Record<string, React.ReactNode> = {
+  "/dashboard": <Dashboard />,
+  "/partners": <Partners />,
+}
 
 export default function App() {
   return (
@@ -11,7 +20,15 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/before" element={<Before />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route element={<AppShell />}>
+          {NAV_ITEMS.map((item) => (
+            <Route
+              key={item.path}
+              path={item.path}
+              element={BUILT[item.path] ?? <Placeholder item={item} />}
+            />
+          ))}
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
     </TooltipProvider>

@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from "react"
-import { Link } from "react-router-dom"
 import { partners, requests, type RequestStatus } from "@/data"
 import {
   coverageByRegion,
@@ -19,7 +18,6 @@ import PartnerTable from "@/pages/dashboard/PartnerTable"
 import RequestSheet from "@/pages/dashboard/RequestSheet"
 import RequestsQueue, { requestButtonId, type QueueFilter } from "@/pages/dashboard/RequestsQueue"
 import SummaryCards, { type SummaryItem } from "@/pages/dashboard/SummaryCards"
-import { Badge } from "@/components/ui/badge"
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -117,21 +115,6 @@ export default function Dashboard() {
 
   return (
     <>
-      <header className="border-b">
-        <div className="mx-auto flex h-12 max-w-7xl items-center justify-between gap-4 px-4">
-          <Link
-            to="/"
-            className="rounded-sm text-sm font-semibold tracking-tight outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            Partner Desk
-          </Link>
-          <Badge variant="outline" className="text-muted-foreground">
-            Fictional data
-          </Badge>
-        </div>
-      </header>
-
-      <main className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{greeting(now)}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -177,7 +160,6 @@ export default function Dashboard() {
           }}
           now={now}
         />
-      </main>
     </>
   )
 }

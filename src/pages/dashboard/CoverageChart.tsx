@@ -133,32 +133,32 @@ const CoverageChart = forwardRef<HTMLHeadingElement, Props>(function CoverageCha
           </div>
 
           {/* Always in the accessibility tree; shown on screen on request. */}
-          <table
-            id="coverage-table"
-            className={cn("text-sm tabular-nums", showTable ? "w-full" : "sr-only")}
-          >
-            <caption className="sr-only">Partners per region, by tier</caption>
-            <thead>
-              <tr className="border-b">
-                <th scope="col" className="h-10 px-2 text-left font-medium">Region</th>
-                {TIERS.map((t) => (
-                  <th key={t} scope="col" className="h-10 px-2 text-left font-medium">{t}</th>
-                ))}
-                <th scope="col" className="h-10 px-2 text-left font-medium">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {coverage.map((c) => (
-                <tr key={c.region} className="border-b last:border-0">
-                  <th scope="row" className="h-10 px-2 text-left font-normal">Region {c.region}</th>
+          {/* sr-only goes on a wrapper: a table ignores its 1px width and would still widen the page. */}
+          <div id="coverage-table" className={cn(!showTable && "sr-only")}>
+            <table className="w-full text-sm tabular-nums">
+              <caption className="sr-only">Partners per region, by tier</caption>
+              <thead>
+                <tr className="border-b">
+                  <th scope="col" className="h-10 px-2 text-left font-medium">Region</th>
                   {TIERS.map((t) => (
-                    <td key={t} className="h-10 px-2 text-left">{c[t]}</td>
+                    <th key={t} scope="col" className="h-10 px-2 text-left font-medium">{t}</th>
                   ))}
-                  <td className="h-10 px-2 text-left">{c.total}</td>
+                  <th scope="col" className="h-10 px-2 text-left font-medium">Total</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {coverage.map((c) => (
+                  <tr key={c.region} className="border-b last:border-0">
+                    <th scope="row" className="h-10 px-2 text-left font-normal">Region {c.region}</th>
+                    {TIERS.map((t) => (
+                      <td key={t} className="h-10 px-2 text-left">{c[t]}</td>
+                    ))}
+                    <td className="h-10 px-2 text-left">{c.total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </section>
     </Card>
