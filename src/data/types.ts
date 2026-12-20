@@ -52,4 +52,119 @@ export interface PartnerRequest {
   type: RequestType
   description: string
   status: RequestStatus
+  /** Training requests: questions the partner's claimants keep asking. */
+  questions?: TrainingQuestions
+  /** Event support requests. */
+  event?: EventRequestDetails
+}
+
+// Fields below were added for the CRM. Existing partner and request fields above are unchanged.
+
+/** Asked of a Training request: questions the partner's claimants keep asking. */
+export type TrainingQuestions = string[]
+
+/** Details on an Event support request. */
+export interface EventRequestDetails {
+  reason: string
+  /** YYYY-MM-DD, local date */
+  preferredDate: string
+  expectedAttendance: number
+}
+
+export interface PrsStaff {
+  id: string
+  name: string
+  /** Short name for greetings. */
+  firstName: string
+  email: string
+}
+
+export const PREFERRED_METHODS = ["call", "email", "text"] as const
+export type PreferredMethod = (typeof PREFERRED_METHODS)[number]
+
+export interface Contact {
+  id: string
+  partnerId: string
+  name: string
+  role: string
+  email: string
+  phone: string
+  preferredMethod: PreferredMethod
+  /** Exactly one per partner; matches Partner.contact. */
+  primary: boolean
+}
+
+export interface PartnerLocation {
+  partnerId: string
+  street: string
+  city: string
+  state: "MI"
+  lat: number
+  lng: number
+}
+
+export const ACTIVITY_TYPES = ["call", "email", "meeting", "training assigned", "event"] as const
+export type ActivityType = (typeof ACTIVITY_TYPES)[number]
+
+export interface Activity {
+  id: string
+  partnerId: string
+  type: ActivityType
+  /** ISO 8601 timestamp */
+  at: string
+  summary: string
+  /** PrsStaff id */
+  loggedBy: string
+  /** Set on "training assigned" entries. */
+  moduleId?: string
+}
+
+export interface TrainingModule {
+  id: string
+  title: string
+  /** Tiers the module is meant for. */
+  tiers: Tier[]
+  minutes: number
+  topics: string[]
+}
+
+export const EVENT_TYPES = ["Pop-up clinic", "Partner forum"] as const
+export type EventType = (typeof EVENT_TYPES)[number]
+
+export const EVENT_STATUSES = ["Planning", "Scheduled", "Completed", "Canceled"] as const
+export type EventStatus = (typeof EVENT_STATUSES)[number]
+
+export interface PartnerEvent {
+  id: string
+  title: string
+  /** YYYY-MM-DD, local date */
+  date: string
+  hostPartnerId: string
+  region: Region
+  type: EventType
+  status: EventStatus
+  expectedAttendance: number
+}
+
+export const PIPELINE_SOURCES = ["Email inquiry", "Referral", "Event"] as const
+export type PipelineSource = (typeof PIPELINE_SOURCES)[number]
+
+export const PIPELINE_STAGES = ["New inquiry", "Intro scheduled", "Onboarding", "Training", "Active"] as const
+export type PipelineStage = (typeof PIPELINE_STAGES)[number]
+
+export interface Prospect {
+  id: string
+  orgName: string
+  city: string
+  region: Region
+  /** Tier they're likely to join as. */
+  likelyTier: Tier
+  contact: { name: string; email: string; phone: string }
+  source: PipelineSource
+  stage: PipelineStage
+  nextStep: string
+  /** YYYY-MM-DD, local date */
+  nextStepDate: string
+  /** PrsStaff id */
+  owner: string
 }

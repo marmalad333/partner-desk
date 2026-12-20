@@ -1,5 +1,5 @@
 import { int, mulberry32, weighted } from "../lib/random.ts"
-import { daysAgo } from "./dates.ts"
+import { daysAgo, daysFromToday } from "./dates.ts"
 import { partners } from "./partners.ts"
 import type { PartnerRequest, RequestStatus, RequestType, Tier } from "./types.ts"
 
@@ -63,6 +63,36 @@ const SEEDS: Seed[] = [
   { type: "Training", status: "Closed", description: "Lunch-and-learn for library reference staff.", partner: "Clover Hill Library" },
 ]
 
+// Details for Training and Event support requests, keyed by request ID. Kept apart from SEEDS
+// so adding them can't change the random draws above. Event dates are days from today.
+const TRAINING_QUESTIONS: Record<string, string[]> = {
+  "r-001": ["What does base period mean?", "Why don't my most recent wages count?", "Can a different set of quarters be used?"],
+  "r-004": ["How do I start a new claim?", "What documents should I bring?", "How long until I get paid?"],
+  "r-008": ["Can I get benefits if my hours were cut?", "Do I report gross or net pay each week?", "Will working part-time end my claim?"],
+  "r-009": ["Why do I have to verify my identity again?", "What if my ID is expired?", "How long does verification take?"],
+  "r-013": ["Why was my claim denied?", "How long do I have to appeal?", "What happens at a hearing?"],
+  "r-016": ["What counts as a work search activity?", "How do I register for work?", "How many job contacts do I need each week?"],
+  "r-019": ["How do I file my weekly certification?", "Why is my claim still pending?", "Where do I find my claimant ID?"],
+  "r-023": ["How do I upload documents to my account?", "Can someone else submit papers for me?", "What file types are accepted?"],
+  "r-027": ["Can I file without an email address?", "How will the agency contact me?", "Can I get letters by mail instead?"],
+  "r-029": ["How do I start a new claim?", "What does 'pending' mean?", "When do I file my first weekly certification?"],
+  "r-033": ["Do I have to report a new part-time job?", "Will my benefits stop if I start working?", "How do I report earnings?"],
+  "r-036": ["Can I get benefits if I quit?", "What counts as being laid off?", "What if I was fired?"],
+  "r-040": ["How do I register for work?", "Where can I use a computer to file?", "Why was my claim denied?"],
+}
+
+const EVENT_DETAILS: Record<string, { reason: string; inDays: number; expectedAttendance: number }> = {
+  "r-003": { reason: "Annual community job fair; they want a claims table and a short talk.", inDays: 30, expectedAttendance: 150 },
+  "r-007": { reason: "Seasonal layoffs expected at a nearby auto parts plant.", inDays: 18, expectedAttendance: 80 },
+  "r-011": { reason: "Weekday hours don't work for many claimants; a Saturday clinic would.", inDays: 13, expectedAttendance: 60 },
+  "r-015": { reason: "Seasonal layoffs at local resorts and orchards.", inDays: 27, expectedAttendance: 45 },
+  "r-020": { reason: "Clients reported text-message scams pretending to be the agency.", inDays: 24, expectedAttendance: 35 },
+  "r-026": { reason: "Community gathering; members asked about claims for seasonal work.", inDays: 34, expectedAttendance: 120 },
+  "r-031": { reason: "Back-to-school night draws many families who recently lost hours.", inDays: -60, expectedAttendance: 200 },
+  "r-035": { reason: "Claimants without home internet need time on computers with help nearby.", inDays: -40, expectedAttendance: 25 },
+  "r-039": { reason: "Library career week; a session on filing a claim was the top request.", inDays: -75, expectedAttendance: 60 },
+}
+
 const AGE_RANGE: Record<RequestStatus, [number, number]> = {
   New: [1, 6],
   "In progress": [3, 30],
@@ -79,7 +109,7 @@ function build(): PartnerRequest[] {
 
   const idByName = new Map(partners.map((p) => [p.name, p.id]))
 
-  const built = SEEDS.map((s, i) => {
+  const built: PartnerRequest[] = SEEDS.map((s, i) => {
     const [min, max] = AGE_RANGE[s.status]
     const age = s.today ? 0 : int(rng, min, max)
     const randomPartner = weighted(rng, options)
@@ -95,6 +125,20 @@ function build(): PartnerRequest[] {
       status: s.status,
     }
   })
+
+  for (const r of built) {
+    const questions = TRAINING_QUESTIONS[r.id]
+    const event = EVENT_DETAILS[r.id]
+    if (questions) r.questions = questions
+    if (event)
+      r.event = {
+        reason: event.reason,
+        preferredDate: daysFromToday(event.inDays),
+        expectedAttendance: event.expectedAttendance,
+      }
+    if ((r.type === "Training") !== Boolean(questions)) throw new Error(`Training questions mismatch: ${r.id}`)
+    if ((r.type === "Event support") !== Boolean(event)) throw new Error(`Event details mismatch: ${r.id}`)
+  }
 
   // Newest first.
   return built.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))

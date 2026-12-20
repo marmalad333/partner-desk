@@ -6,7 +6,7 @@ import type { ContactMethod, Partner, Region, Tier, TrainingStatus } from "./typ
 // All organizations, people, and contact details below are fictional.
 // Cities are real Michigan places, used only for geography.
 
-const CITIES: Record<string, { region: Region; areaCode: string }> = {
+export const CITIES: Record<string, { region: Region; areaCode: string }> = {
   Marquette: { region: 1, areaCode: "906" },
   "Sault Ste. Marie": { region: 1, areaCode: "906" },
   Escanaba: { region: 1, areaCode: "906" },

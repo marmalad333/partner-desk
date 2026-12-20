@@ -19,3 +19,15 @@ export function daysAgo(days: number, hour: number, minute = 0, now = new Date()
   d.setHours(hour, minute)
   return d.getTime() > now.getTime() ? new Date(now) : d
 }
+
+/** YYYY-MM-DD in local time (toISOString would use UTC). */
+export function localDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
+/** Local date `days` from today (negative for the past), as YYYY-MM-DD. */
+export function daysFromToday(days: number, now = new Date()): string {
+  const d = startOfDay(now)
+  d.setDate(d.getDate() + days)
+  return localDate(d)
+}
