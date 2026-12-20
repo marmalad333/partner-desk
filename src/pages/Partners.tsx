@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { partners } from "@/data"
 import PageHeader from "@/components/app/PageHeader"
-import PartnerTable from "@/pages/dashboard/PartnerTable"
+import PartnerTable from "@/pages/partners/PartnerTable"
 
 export default function Partners() {
   // "Now" is fixed for the life of the page so relative dates don't shift between renders.

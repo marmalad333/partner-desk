@@ -4,6 +4,8 @@ import {
   daysSinceContact,
   openRequestCount,
   type Partner,
+  type Tier,
+  type TrainingStatus,
 } from "@/data"
 
 /** One table row: the partner plus values derived for display and sorting. */
@@ -76,4 +78,45 @@ export function formatDaysAgo(days: number): string {
   if (days <= 0) return "Today"
   if (days === 1) return "Yesterday"
   return `${days} days ago`
+}
+
+// ---- Filters ----------------------------------------------------------------
+
+/** "any" means the filter is off. Region is a string so it can be a Select value. */
+export interface PartnerFilters {
+  tier: Tier | "any"
+  region: string
+  training: TrainingStatus | "any"
+  language: string
+  eventSpace: boolean
+  computers: boolean
+}
+
+export const NO_FILTERS: PartnerFilters = {
+  tier: "any",
+  region: "any",
+  training: "any",
+  language: "any",
+  eventSpace: false,
+  computers: false,
+}
+
+export const activeFilterCount = (f: PartnerFilters) =>
+  (Object.keys(NO_FILTERS) as (keyof PartnerFilters)[]).filter((k) => f[k] !== NO_FILTERS[k]).length
+
+/** Languages offered by any partner: English first, then A–Z. */
+export function languageOptions(partners: readonly Partner[]): string[] {
+  const all = new Set(partners.flatMap((p) => p.services.languages))
+  return [...all].sort((a, b) => (a === "English" ? -1 : b === "English" ? 1 : a.localeCompare(b)))
+}
+
+export function matchesFilters(p: Partner, f: PartnerFilters): boolean {
+  return (
+    (f.tier === "any" || p.tier === f.tier) &&
+    (f.region === "any" || String(p.region) === f.region) &&
+    (f.training === "any" || p.trainingStatus === f.training) &&
+    (f.language === "any" || p.services.languages.includes(f.language)) &&
+    (!f.eventSpace || p.services.hasEventSpace) &&
+    (!f.computers || p.services.hasComputers)
+  )
 }

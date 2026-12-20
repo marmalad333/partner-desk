@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { useCrm } from "@/state/crm"
 import InitialAvatar from "@/components/app/InitialAvatar"
+import PartnerFilterBar from "@/pages/partners/PartnerFilterBar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,8 +16,12 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import {
+  NO_FILTERS,
   formatDaysAgo,
+  languageOptions,
+  matchesFilters,
   matchesSearch,
+  type PartnerFilters,
   sortRows,
   toRows,
   type SortKey,
@@ -38,27 +44,34 @@ const cellClass = "h-10 border-b px-3 py-0 text-left"
 export default function PartnerTable({ now }: { now: Date }) {
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState<SortState>({ key: "name", dir: "asc" })
+  const [filters, setFilters] = useState<PartnerFilters>(NO_FILTERS)
+  const navigate = useNavigate()
   const searchRef = useRef<HTMLInputElement>(null)
 
   const { partners } = useCrm()
   const allRows = useMemo(() => toRows(partners, now), [partners, now])
+  const languages = useMemo(() => languageOptions(partners), [partners])
   const visible = useMemo(
-    () => sortRows(allRows.filter((r) => matchesSearch(r.partner, query)), sort),
-    [allRows, query, sort],
+    () =>
+      sortRows(
+        allRows.filter((r) => matchesSearch(r.partner, query) && matchesFilters(r.partner, filters)),
+        sort,
+      ),
+    [allRows, query, filters, sort],
   )
 
   function toggleSort(key: SortKey) {
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }))
   }
 
-  function clearSearch() {
+  function clearAll() {
     setQuery("")
+    setFilters(NO_FILTERS)
     searchRef.current?.focus()
   }
 
   return (
     <section aria-label="All partners" className="flex flex-col gap-4">
-
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex w-full max-w-sm flex-col gap-1.5">
           <Label htmlFor="partner-search">Search partners</Label>
@@ -78,6 +91,8 @@ export default function PartnerTable({ now }: { now: Date }) {
           Showing {visible.length} of {allRows.length}
         </p>
       </div>
+
+      <PartnerFilterBar filters={filters} onChange={setFilters} languages={languages} />
 
       <Table
         containerProps={{
@@ -122,20 +137,32 @@ export default function PartnerTable({ now }: { now: Date }) {
           {visible.length === 0 ? (
             <TableRow className="hover:bg-transparent">
               <TableCell colSpan={COLUMNS.length} className="border-0 px-3 py-10 text-left whitespace-normal">
-                <p className="text-sm">No partners match “{query.trim()}”.</p>
-                <Button variant="outline" size="sm" className="mt-3" onClick={clearSearch}>
-                  Clear search
+                <p className="text-sm">
+                  {query.trim() ? `No partners match “${query.trim()}” with these filters.` : "No partners match these filters."}
+                </p>
+                <Button variant="outline" size="sm" className="mt-3" onClick={clearAll}>
+                  Clear search and filters
                 </Button>
               </TableCell>
             </TableRow>
           ) : (
             visible.map(({ partner, daysSince, openRequests }) => (
-              <TableRow key={partner.id}>
+              <TableRow
+                key={partner.id}
+                // Mouse convenience; keyboard users use the name link (one tab stop per row).
+                onClick={(e) => {
+                  if (!(e.target as HTMLElement).closest("a")) navigate(`/partners/${partner.id}`)
+                }}
+                className="cursor-pointer"
+              >
                 <TableCell className={`${cellClass} font-medium`}>
-                  <span className="flex items-center gap-2">
+                  <Link
+                    to={`/partners/${partner.id}`}
+                    className="flex w-fit items-center gap-2 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
                     <InitialAvatar name={partner.name} />
                     {partner.name}
-                  </span>
+                  </Link>
                 </TableCell>
                 <TableCell className={cellClass}>{partner.tier}</TableCell>
                 <TableCell className={cellClass}>Region {partner.region}</TableCell>
