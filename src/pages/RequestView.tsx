@@ -9,6 +9,7 @@ import { ProfileCard } from "@/pages/partners/PartnerProfile"
 import LogActivityPanel from "@/pages/partners/actions/LogActivityPanel"
 import PartnerSummary, { linkClass } from "@/pages/requests/PartnerSummary"
 import StatusActions from "@/pages/requests/StatusActions"
+import TrainingSection from "@/pages/requests/TrainingSection"
 import type { ListReturnState, RequestNavState } from "@/pages/requests/navigation"
 import { useCrm } from "@/state/crm"
 
@@ -102,7 +103,7 @@ export default function RequestView() {
           <ProfileCard id="request-heading" icon={FileText} title="Request">
             <p className="text-base text-pretty">{request.description}</p>
           </ProfileCard>
-          {/* Type-specific sections go here. */}
+          {request.type === "Training" && <TrainingSection partner={partner} request={request} />}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
