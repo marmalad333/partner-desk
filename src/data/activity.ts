@@ -106,8 +106,41 @@ function build(): Activity[] {
     entries.reverse().forEach((e, i) => all.push({ id: `${p.id}-a${String(i + 1).padStart(2, "0")}`, ...e }))
   }
 
+  all.push(...weekExtras())
+
   // Newest first.
   return all.sort((a, b) => b.at.localeCompare(a.at))
+}
+
+// A few more entries for the past week, so "This week" has a realistic mix. Each one comes
+// before that partner's last contact, so last contact stays the newest entry.
+const WEEK_EXTRAS: { partner: string; type: "call" | "email" | "training assigned"; hoursBefore: number; summary?: string; moduleId?: string }[] = [
+  { partner: "Lotus Path Vietnamese Mutual Aid", type: "email", hoursBefore: 52, summary: "Sent the agenda for Thursday's visit and the Vietnamese filing guide." },
+  { partner: "Lotus Path Vietnamese Mutual Aid", type: "training assigned", hoursBefore: 1, moduleId: "m-05" },
+  { partner: "Cedar Hollow Workforce Alliance", type: "call", hoursBefore: 5, summary: "Confirmed the meeting time and who from their staff will attend." },
+  { partner: "Cedar Hollow Workforce Alliance", type: "training assigned", hoursBefore: 1, moduleId: "m-06" },
+  { partner: "Ridgeview Christian Outreach", type: "email", hoursBefore: 4, summary: "Shared the referral checklist ahead of the visit." },
+  { partner: "Ridgeview Christian Outreach", type: "training assigned", hoursBefore: 2, moduleId: "m-07" },
+  { partner: "Padma River Neighbors Association", type: "training assigned", hoursBefore: 3, moduleId: "m-04" },
+  { partner: "Brightwater Employment Project", type: "call", hoursBefore: 26, summary: "Talked through the fraud-prevention session they want to co-host." },
+]
+
+function weekExtras(): Activity[] {
+  return WEEK_EXTRAS.map((x, i) => {
+    const p = partners.find((p) => p.name === x.partner)
+    if (!p) throw new Error(`Unknown partner: ${x.partner}`)
+    const m = x.moduleId ? trainingModules.find((m) => m.id === x.moduleId) : undefined
+    if (x.moduleId && (!m || !m.tiers.includes(p.tier))) throw new Error(`Module ${x.moduleId} doesn't fit ${p.name}`)
+    return {
+      id: `${p.id}-w${String(i + 1).padStart(2, "0")}`,
+      partnerId: p.id,
+      type: x.type,
+      at: new Date(new Date(p.lastContactAt).getTime() - x.hoursBefore * 3_600_000).toISOString(),
+      summary: m ? `Assigned “${m.title}” to their staff.` : x.summary!,
+      loggedBy: PRS_BY_REGION[p.region],
+      ...(m && { moduleId: m.id }),
+    }
+  })
 }
 
 export const activities: Activity[] = build()

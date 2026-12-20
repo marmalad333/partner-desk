@@ -3,6 +3,9 @@ import {
   activities as baseActivities,
   contacts as baseContacts,
   currentUser,
+  events as baseEvents,
+  prospects as baseProspects,
+  PRS_BY_REGION,
   moduleById,
   partners as basePartners,
   requests as baseRequests,
@@ -11,7 +14,10 @@ import {
   type Contact,
   type ContactMethod,
   type Partner,
+  type PartnerEvent,
   type PartnerRequest,
+  type PipelineStage,
+  type Prospect,
   type RequestStatus,
   type SupportTicket,
 } from "@/data"
@@ -35,9 +41,25 @@ interface Edits {
   statuses: StatusOverrides
   /** Internal agency support tickets created on screen. */
   tickets: SupportTicket[]
+  /** When a request was closed on screen; null once it's reopened. */
+  closedAt: Record<string, string | null>
+  /** Events added on screen. */
+  addedEvents: PartnerEvent[]
+  /** Prospects added or changed on screen, by id. */
+  prospects: Record<string, Prospect>
 }
 
-const EMPTY: Edits = { addedActivity: [], contacts: {}, assignments: {}, lastContact: {}, statuses: {}, tickets: [] }
+const EMPTY: Edits = {
+  addedActivity: [],
+  contacts: {},
+  assignments: {},
+  lastContact: {},
+  statuses: {},
+  tickets: [],
+  closedAt: {},
+  addedEvents: [],
+  prospects: {},
+}
 
 /** Activity types a PRS can log by hand. "Training assigned" comes from assigning modules. */
 export const LOGGABLE_TYPES = ["call", "email", "meeting", "event"] as const satisfies readonly ActivityType[]
@@ -85,6 +107,22 @@ export interface NewActivity {
 
 export type ContactInput = Omit<Contact, "id" | "partnerId"> & { id?: string }
 
+export type EventInput = Omit<PartnerEvent, "id" | "region">
+
+export type ProspectInput = Omit<Prospect, "id" | "region" | "owner" | "history">
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const INTRO_FORMATS = ["Call", "Video", "On site"] as const
+export type IntroFormat = (typeof INTRO_FORMATS)[number]
+
+export interface IntroInput {
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:MM, 24-hour */
+  time: string
+  format: IntroFormat
+}
+
 interface Crm {
   partners: Partner[]
   partnerById: Map<string, Partner>
@@ -106,6 +144,17 @@ interface Crm {
     requestId?: string,
   ) => { added: string[]; removed: string[] }
   saveContact: (partnerId: string, input: ContactInput) => Contact
+  /** Every activity entry, seeded and on screen, newest first. */
+  allActivity: Activity[]
+  tickets: SupportTicket[]
+  events: PartnerEvent[]
+  addEvent: (input: EventInput) => PartnerEvent
+  prospects: Prospect[]
+  addProspect: (input: ProspectInput, region: Prospect["region"]) => Prospect
+  /** Moves a prospect to a stage and records the move. */
+  moveProspect: (id: string, stage: PipelineStage) => void
+  /** Sets the next step to an intro meeting; a New inquiry moves to Intro scheduled. */
+  scheduleIntro: (id: string, input: IntroInput) => Prospect
 }
 
 const CrmContext = createContext<Crm | null>(null)
@@ -147,7 +196,17 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     [edits.lastContact, edits.contacts],
   )
   const partnerById = useMemo(() => new Map(partners.map((p) => [p.id, p])), [partners])
-  const requests = useMemo(() => withStatus(baseRequests, edits.statuses), [edits.statuses])
+  const requests = useMemo(
+    () =>
+      withStatus(baseRequests, edits.statuses).map((r) => {
+        if (!(r.id in edits.closedAt)) return r
+        const at = edits.closedAt[r.id]
+        if (at) return { ...r, closedAt: at }
+        const { closedAt: _, ...open } = r
+        return open
+      }),
+    [edits.statuses, edits.closedAt],
+  )
   const requestById = useMemo(() => new Map(requests.map((r) => [r.id, r])), [requests])
 
   /** A "request update" entry: logged on the activity, but not a contact. */
@@ -172,6 +231,11 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       setEdits((e) => ({
         ...e,
         statuses: { ...e.statuses, [id]: status },
+        // Closing records when; reopening clears it.
+        closedAt:
+          status === "Closed" || r.status === "Closed"
+            ? { ...e.closedAt, [id]: status === "Closed" ? entry.at : null }
+            : e.closedAt,
         addedActivity: [entry, ...e.addedActivity],
       }))
     },
@@ -216,6 +280,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         ...e,
         tickets: [...e.tickets, ticket],
         statuses: { ...e.statuses, [requestId]: "Waiting on agency" },
+        closedAt: r.status === "Closed" ? { ...e.closedAt, [requestId]: null } : e.closedAt,
         addedActivity: [...entries, ...e.addedActivity],
       }))
       return ticket
@@ -292,6 +357,82 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     [contactsFor],
   )
 
+  const allActivity = useMemo(
+    () => [...edits.addedActivity, ...baseActivities].sort((a, b) => b.at.localeCompare(a.at)),
+    [edits.addedActivity],
+  )
+
+  const events = useMemo(
+    () => [...baseEvents, ...edits.addedEvents].sort((a, b) => a.date.localeCompare(b.date)),
+    [edits.addedEvents],
+  )
+  const addEvent = useCallback(
+    (input: EventInput) => {
+      const host = partnerById.get(input.hostPartnerId)
+      if (!host) throw new Error("Unknown host")
+      const event: PartnerEvent = { ...input, id: nextId("ev"), title: input.title.trim(), region: host.region }
+      setEdits((e) => ({ ...e, addedEvents: [...e.addedEvents, event] }))
+      return event
+    },
+    [partnerById],
+  )
+
+  const prospects = useMemo(() => {
+    const base = baseProspects.map((p) => edits.prospects[p.id] ?? p)
+    const added = Object.values(edits.prospects).filter((p) => !baseProspects.some((b) => b.id === p.id))
+    return [...base, ...added]
+  }, [edits.prospects])
+  const prospectById = useMemo(() => new Map(prospects.map((p) => [p.id, p])), [prospects])
+
+  const addProspect = useCallback((input: ProspectInput, region: Prospect["region"]) => {
+    const at = new Date().toISOString()
+    const prospect: Prospect = {
+      ...input,
+      id: nextId("pp"),
+      region,
+      owner: PRS_BY_REGION[region],
+      history: [{ stage: input.stage, at, by: currentUser.id }],
+    }
+    setEdits((e) => ({ ...e, prospects: { ...e.prospects, [prospect.id]: prospect } }))
+    return prospect
+  }, [])
+
+  const moveProspect = useCallback(
+    (id: string, stage: PipelineStage) => {
+      const p = prospectById.get(id)
+      if (!p || p.stage === stage) return
+      const moved: Prospect = {
+        ...p,
+        stage,
+        history: [...p.history, { stage, at: new Date().toISOString(), by: currentUser.id }],
+      }
+      setEdits((e) => ({ ...e, prospects: { ...e.prospects, [id]: moved } }))
+    },
+    [prospectById],
+  )
+
+  const scheduleIntro = useCallback(
+    (id: string, { date, time, format }: IntroInput) => {
+      const p = prospectById.get(id)
+      if (!p) throw new Error("Unknown prospect")
+      const [h, m] = time.split(":").map(Number)
+      const clock = new Date(2000, 0, 1, h, m).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+      const advance = p.stage === "New inquiry"
+      const next: Prospect = {
+        ...p,
+        nextStep: `Intro meeting (${format.toLowerCase()}), ${clock}`,
+        nextStepDate: date,
+        ...(advance && {
+          stage: "Intro scheduled",
+          history: [...p.history, { stage: "Intro scheduled", at: new Date().toISOString(), by: currentUser.id }],
+        }),
+      }
+      setEdits((e) => ({ ...e, prospects: { ...e.prospects, [id]: next } }))
+      return next
+    },
+    [prospectById],
+  )
+
   const value = useMemo<Crm>(
     () => ({
       partners,
@@ -308,8 +449,16 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       logActivity,
       assignModules,
       saveContact,
+      allActivity,
+      tickets: edits.tickets,
+      events,
+      addEvent,
+      prospects,
+      addProspect,
+      moveProspect,
+      scheduleIntro,
     }),
-    [partners, partnerById, requests, requestById, setRequestStatus, activityForRequest, ticketForRequest, createSupportTicket, contactsFor, activityFor, assignedModulesFor, logActivity, assignModules, saveContact],
+    [partners, partnerById, requests, requestById, setRequestStatus, activityForRequest, ticketForRequest, createSupportTicket, contactsFor, activityFor, assignedModulesFor, logActivity, assignModules, saveContact, allActivity, edits.tickets, events, addEvent, prospects, addProspect, moveProspect, scheduleIntro],
   )
   return <CrmContext.Provider value={value}>{children}</CrmContext.Provider>
 }

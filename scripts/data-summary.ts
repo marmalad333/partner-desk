@@ -101,7 +101,9 @@ line("By type", ACTIVITY_TYPES.map((t) => `${t}: ${count(activities, (a) => a.ty
 let newestMatches = 0
 for (const p of partners) {
   const log = activityFor(p.id)
-  check(log.length >= 3 && log.length <= 10, `${p.id} has ${log.length} activity entries`)
+  // 3–10 seeded entries per partner, plus a few hand-written ones for the past week (IDs "-wNN").
+  const seeded = log.filter((a) => !/-w\d+$/.test(a.id))
+  check(seeded.length >= 3 && seeded.length <= 10, `${p.id} has ${seeded.length} seeded activity entries`)
   const newest = log[0]
   if (newest?.at === p.lastContactAt) newestMatches++
   check(newest?.at === p.lastContactAt, `${p.id} newest activity != lastContactAt`)
@@ -136,6 +138,11 @@ for (const e of events) {
   check(!isOverdue(host, now), `${e.id} host ${host.name} is overdue`)
   if (e.date < today) check(localDate(new Date(host.lastContactAt)) >= e.date, `${e.id} host's last contact is before the event`)
 }
+for (const r of requests) {
+  const closed = r.status === "Closed"
+  check(closed === Boolean(r.closedAt), `${r.id} closedAt doesn't match its status`)
+  if (r.closedAt) check(r.closedAt > r.submittedAt && new Date(r.closedAt) <= now, `${r.id} closed before it was submitted or in the future`)
+}
 check(events.every((e) => (e.date < today) === (e.status === "Completed" || e.status === "Canceled")), "event status doesn't match its date")
 
 console.log(`\nPIPELINE (${prospects.length})`)
@@ -149,6 +156,23 @@ const partnerStarts = new Set(partners.map((p) => firstTwo(p.name)))
 check(prospects.every((p) => !partnerNames.has(p.orgName.toLowerCase()) && !partnerStarts.has(firstTwo(p.orgName))), "prospect name is too close to a partner's")
 check(prospects.every((p) => PHONE.test(p.contact.phone) && EMAIL.test(p.contact.email)), "bad prospect contact")
 check(prospects.every((p) => staffById.has(p.owner)), "prospect with unknown owner")
+for (const p of prospects) {
+  const h = p.history
+  check(h.length > 0 && h.at(-1)!.stage === p.stage, `${p.id} history doesn't end at its stage`)
+  check(h.every((m, i) => i === 0 || (m.at > h[i - 1].at && PIPELINE_STAGES.indexOf(m.stage) > PIPELINE_STAGES.indexOf(h[i - 1].stage))), `${p.id} history out of order`)
+  check(h.every((m) => new Date(m.at) <= now && staffById.has(m.by)), `${p.id} history in the future or by unknown PRS`)
+}
+
+console.log("\nTHIS WEEK (last 7 days)")
+const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
+const inWeek = (iso?: string) => Boolean(iso) && new Date(iso!) >= weekStart
+line("Requests opened", count(requests, (r) => inWeek(r.submittedAt)))
+line("Requests closed", count(requests, (r) => inWeek(r.closedAt)))
+line("Activity logged", count(activities, (a) => inWeek(a.at)))
+line("Trainings assigned", count(activities, (a) => a.type === "training assigned" && inWeek(a.at)))
+line("Events held", count(events, (e) => e.status === "Completed" && e.date >= localDate(weekStart)))
+line("Pipeline moves", prospects.reduce((n, p) => n + p.history.slice(1).filter((m) => inWeek(m.at)).length, 0))
+line(`  ${currentUser.name}`, `${count(activities, (a) => a.loggedBy === currentUser.id && inWeek(a.at))} activity entries`)
 
 console.log(`\nCHECKS: ${problems.length ? `${problems.length} FAILED` : "all passed"}`)
 for (const p of problems.slice(0, 20)) console.log(`  ✗ ${p}`)

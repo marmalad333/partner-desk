@@ -1,9 +1,9 @@
 import { int, mulberry32 } from "../lib/random.ts"
 import { contacts } from "./contacts.ts"
-import { daysFromToday } from "./dates.ts"
+import { daysAgo, daysFromToday } from "./dates.ts"
 import { CITIES } from "./partners.ts"
 import { PRS_BY_REGION } from "./team.ts"
-import type { PipelineSource, PipelineStage, Prospect, Tier } from "./types.ts"
+import { PIPELINE_STAGES, type PipelineSource, type PipelineStage, type Prospect, type StageMove, type Tier } from "./types.ts"
 
 // Fictional organizations that may become partners. Several are in Regions 2 and 3,
 // which have no Full-service partner today.
@@ -38,6 +38,35 @@ const SEEDS: Seed[] = [
   { orgName: "Hollow Oak Township Library", city: "Oscoda", likelyTier: "Host", contact: "Wallace Pendergrass", source: "Event", stage: "Active", nextStep: "Plan their first pop-up clinic", inDays: 21 },
 ]
 
+// Days since each prospect's most recent stage move (or first inquiry, for New inquiry). Earlier
+// moves are spaced two weeks apart before it. Kept apart from SEEDS so the phone draws don't change.
+const LAST_MOVE_DAYS_AGO: Record<string, number> = {
+  "Greenleaf Senior Hub": 0,
+  "Bayview Tenants' Circle": 3,
+  "Blue Heron Veterans Collective": 8,
+  "Cedar Swamp Township Hall": 12,
+  "Pinecrest Valley Family Resource Center": 2,
+  "Twin Elms Newcomer Center": 1,
+  "Copperline Coworking Commons": 16,
+  "Northbound Job Seekers Club": 4,
+  "Stillwater Recovery Community": 5,
+  "Foundry Row Workers' Hall": 20,
+  "Riverside Adult Learning Center": 25,
+  "Westgate Mutual Aid Collective": 11,
+  "Prairie Wind Library Branch": 5,
+  "Puerta Verde Latino Outreach": 9,
+  "Hollow Oak Township Library": 3,
+}
+
+function historyFor(stage: PipelineStage, lastMoveDaysAgo: number, owner: string): StageMove[] {
+  const upTo = PIPELINE_STAGES.indexOf(stage)
+  return PIPELINE_STAGES.slice(0, upTo + 1).map((s, i) => ({
+    stage: s,
+    at: daysAgo(lastMoveDaysAgo + (upTo - i) * 14, 10 + i, 15).toISOString(),
+    by: owner,
+  }))
+}
+
 const slug = (s: string) =>
   s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
@@ -67,6 +96,7 @@ function build(): Prospect[] {
       nextStep: s.nextStep,
       nextStepDate: daysFromToday(s.inDays),
       owner: PRS_BY_REGION[region],
+      history: historyFor(s.stage, LAST_MOVE_DAYS_AGO[s.orgName], PRS_BY_REGION[region]),
     }
   })
 }

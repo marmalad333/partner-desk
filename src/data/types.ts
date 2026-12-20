@@ -56,6 +56,8 @@ export interface PartnerRequest {
   questions?: TrainingQuestions
   /** Event support requests. */
   event?: EventRequestDetails
+  /** ISO 8601 timestamp. Set on Closed requests. */
+  closedAt?: string
 }
 
 // Fields below were added for the CRM. Existing partner and request fields above are unchanged.
@@ -184,4 +186,14 @@ export interface Prospect {
   nextStepDate: string
   /** PrsStaff id */
   owner: string
+  /** Every stage the prospect has been in, oldest first; the last entry is the current stage. */
+  history: StageMove[]
+}
+
+export interface StageMove {
+  stage: PipelineStage
+  /** ISO 8601 timestamp */
+  at: string
+  /** PrsStaff id */
+  by: string
 }

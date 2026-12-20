@@ -1,5 +1,5 @@
 import { int, mulberry32, weighted } from "../lib/random.ts"
-import { daysAgo, daysFromToday } from "./dates.ts"
+import { calendarDaysBetween, daysAgo, daysFromToday } from "./dates.ts"
 import { partners } from "./partners.ts"
 import type { PartnerRequest, RequestStatus, RequestType, Tier } from "./types.ts"
 
@@ -93,6 +93,12 @@ const EVENT_DETAILS: Record<string, { reason: string; inDays: number; expectedAt
   "r-039": { reason: "Library career week; a session on filing a claim was the top request.", inDays: -75, expectedAttendance: 60 },
 }
 
+// When each Closed request was closed, in days ago. Capped to after it was submitted.
+const CLOSED_DAYS_AGO: Record<string, number> = {
+  "r-029": 2, "r-030": 5, "r-031": 40, "r-032": 6, "r-033": 25, "r-034": 3,
+  "r-035": 30, "r-036": 11, "r-037": 45, "r-038": 9, "r-039": 60, "r-040": 14,
+}
+
 const AGE_RANGE: Record<RequestStatus, [number, number]> = {
   New: [1, 6],
   "In progress": [3, 30],
@@ -136,6 +142,11 @@ function build(): PartnerRequest[] {
         preferredDate: daysFromToday(event.inDays),
         expectedAttendance: event.expectedAttendance,
       }
+    if (r.status === "Closed") {
+      const submittedDaysAgo = calendarDaysBetween(new Date(r.submittedAt), new Date())
+      const days = Math.min(CLOSED_DAYS_AGO[r.id], submittedDaysAgo - 1)
+      r.closedAt = daysAgo(days, 15, 30).toISOString()
+    } else if (CLOSED_DAYS_AGO[r.id] !== undefined) throw new Error(`Closed date on an open request: ${r.id}`)
     if ((r.type === "Training") !== Boolean(questions)) throw new Error(`Training questions mismatch: ${r.id}`)
     if ((r.type === "Event support") !== Boolean(event)) throw new Error(`Event details mismatch: ${r.id}`)
   }
