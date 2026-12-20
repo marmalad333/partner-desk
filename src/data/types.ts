@@ -103,7 +103,8 @@ export interface PartnerLocation {
   lng: number
 }
 
-export const ACTIVITY_TYPES = ["call", "email", "meeting", "training assigned", "event"] as const
+/** "request update" covers status changes and support tickets: logged, but not a contact. */
+export const ACTIVITY_TYPES = ["call", "email", "meeting", "training assigned", "event", "request update"] as const
 export type ActivityType = (typeof ACTIVITY_TYPES)[number]
 
 export interface Activity {
@@ -117,6 +118,20 @@ export interface Activity {
   loggedBy: string
   /** Set on "training assigned" entries. */
   moduleId?: string
+  /** The request this entry is about, when there is one. */
+  requestId?: string
+}
+
+/** An internal ticket asking the agency to support a partner event. */
+export interface SupportTicket {
+  id: string
+  requestId: string
+  hostPartnerId: string
+  /** ISO 8601 timestamp */
+  createdAt: string
+  /** PrsStaff id */
+  createdBy: string
+  status: "Open"
 }
 
 export interface TrainingModule {
@@ -126,6 +141,8 @@ export interface TrainingModule {
   tiers: Tier[]
   minutes: number
   topics: string[]
+  /** Phrases in claimant questions that this module answers; used to recommend it. */
+  answers: string[]
 }
 
 export const EVENT_TYPES = ["Pop-up clinic", "Partner forum"] as const

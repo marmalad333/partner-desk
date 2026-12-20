@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react"
 import {
   activities as baseActivities,
   contacts as baseContacts,
@@ -13,6 +13,7 @@ import {
   type Partner,
   type PartnerRequest,
   type RequestStatus,
+  type SupportTicket,
 } from "@/data"
 import { withStatus, type StatusOverrides } from "@/lib/dashboard"
 
@@ -32,10 +33,11 @@ interface Edits {
   lastContact: Record<string, { at: string; method: ContactMethod }>
   /** Request status changes. */
   statuses: StatusOverrides
-  seq: number
+  /** Internal agency support tickets created on screen. */
+  tickets: SupportTicket[]
 }
 
-const EMPTY: Edits = { addedActivity: [], contacts: {}, assignments: {}, lastContact: {}, statuses: {}, seq: 0 }
+const EMPTY: Edits = { addedActivity: [], contacts: {}, assignments: {}, lastContact: {}, statuses: {}, tickets: [] }
 
 /** Activity types a PRS can log by hand. "Training assigned" comes from assigning modules. */
 export const LOGGABLE_TYPES = ["call", "email", "meeting", "event"] as const satisfies readonly ActivityType[]
@@ -78,6 +80,7 @@ export interface NewActivity {
   /** YYYY-MM-DD */
   date: string
   summary: string
+  requestId?: string
 }
 
 export type ContactInput = Omit<Contact, "id" | "partnerId"> & { id?: string }
@@ -86,12 +89,22 @@ interface Crm {
   partners: Partner[]
   partnerById: Map<string, Partner>
   requests: PartnerRequest[]
+  requestById: Map<string, PartnerRequest>
+  /** Changes the status and logs it on the partner's activity. */
   setRequestStatus: (requestId: string, status: RequestStatus) => void
+  activityForRequest: (requestId: string) => Activity[]
+  ticketForRequest: (requestId: string) => SupportTicket | undefined
+  /** Opens an agency support ticket, links the host, and moves the request to Waiting on agency. */
+  createSupportTicket: (requestId: string, hostPartnerId: string) => SupportTicket
   contactsFor: (partnerId: string) => Contact[]
   activityFor: (partnerId: string) => Activity[]
   assignedModulesFor: (partnerId: string) => string[]
   logActivity: (partnerId: string, input: NewActivity) => Activity
-  assignModules: (partnerId: string, moduleIds: string[]) => { added: string[]; removed: string[] }
+  assignModules: (
+    partnerId: string,
+    moduleIds: string[],
+    requestId?: string,
+  ) => { added: string[]; removed: string[] }
   saveContact: (partnerId: string, input: ContactInput) => Contact
 }
 
@@ -99,6 +112,9 @@ const CrmContext = createContext<Crm | null>(null)
 
 export function CrmProvider({ children }: { children: ReactNode }) {
   const [edits, setEdits] = useState<Edits>(EMPTY)
+  // IDs for things created on screen. Only advanced in event handlers, never during render.
+  const seq = useRef(0)
+  const nextId = (prefix: string) => `${prefix}-new-${++seq.current}`
 
   const contactsFor = useCallback(
     (id: string) => edits.contacts[id] ?? baseContactsBy.get(id) ?? [],
@@ -132,26 +148,96 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   )
   const partnerById = useMemo(() => new Map(partners.map((p) => [p.id, p])), [partners])
   const requests = useMemo(() => withStatus(baseRequests, edits.statuses), [edits.statuses])
-  const setRequestStatus = useCallback(
-    (id: string, status: RequestStatus) => setEdits((e) => ({ ...e, statuses: { ...e.statuses, [id]: status } })),
+  const requestById = useMemo(() => new Map(requests.map((r) => [r.id, r])), [requests])
+
+  /** A "request update" entry: logged on the activity, but not a contact. */
+  const requestUpdate = useCallback(
+    (partnerId: string, requestId: string, summary: string): Activity => ({
+      id: nextId(partnerId),
+      partnerId,
+      type: "request update",
+      at: new Date().toISOString(),
+      summary,
+      loggedBy: currentUser.id,
+      requestId,
+    }),
     [],
+  )
+
+  const setRequestStatus = useCallback(
+    (id: string, status: RequestStatus) => {
+      const r = requestById.get(id)
+      if (!r || r.status === status) return
+      const entry = requestUpdate(r.partnerId, id, `Request status: ${r.status} → ${status}.`)
+      setEdits((e) => ({
+        ...e,
+        statuses: { ...e.statuses, [id]: status },
+        addedActivity: [entry, ...e.addedActivity],
+      }))
+    },
+    [requestById, requestUpdate],
+  )
+
+  const activityForRequest = useCallback(
+    (requestId: string) =>
+      [...edits.addedActivity, ...baseActivities]
+        .filter((a) => a.requestId === requestId)
+        .sort((a, b) => b.at.localeCompare(a.at)),
+    [edits.addedActivity],
+  )
+  const ticketForRequest = useCallback(
+    (requestId: string) => edits.tickets.find((t) => t.requestId === requestId),
+    [edits.tickets],
+  )
+
+  const createSupportTicket = useCallback(
+    (requestId: string, hostPartnerId: string) => {
+      const r = requestById.get(requestId)
+      const host = partnerById.get(hostPartnerId)
+      if (!r || !host) throw new Error("Unknown request or host")
+      const ticket: SupportTicket = {
+        id: `ST-${1000 + edits.tickets.length + 1}`,
+        requestId,
+        hostPartnerId,
+        createdAt: new Date().toISOString(),
+        createdBy: currentUser.id,
+        status: "Open",
+      }
+      const requester = partnerById.get(r.partnerId)!
+      const entries = [
+        requestUpdate(
+          r.partnerId,
+          requestId,
+          `Requested agency event support (${ticket.id}) with ${host.name} as host. Status: ${r.status} → Waiting on agency.`,
+        ),
+        requestUpdate(hostPartnerId, requestId, `Proposed as host for ${requester.name}'s event (${ticket.id}).`),
+      ]
+      setEdits((e) => ({
+        ...e,
+        tickets: [...e.tickets, ticket],
+        statuses: { ...e.statuses, [requestId]: "Waiting on agency" },
+        addedActivity: [...entries, ...e.addedActivity],
+      }))
+      return ticket
+    },
+    [requestById, partnerById, requestUpdate, edits.tickets.length],
   )
 
   const logActivity = useCallback(
     (partnerId: string, input: NewActivity) => {
       const at = timestampFor(input.date)
       const entry: Activity = {
-        id: `${partnerId}-new-${edits.seq + 1}`,
+        id: nextId(partnerId),
         partnerId,
         type: input.type,
         at,
         summary: input.summary.trim(),
         loggedBy: currentUser.id,
+        ...(input.requestId && { requestId: input.requestId }),
       }
       const current = partnerById.get(partnerId)?.lastContactAt ?? ""
       setEdits((e) => ({
         ...e,
-        seq: e.seq + 1,
         addedActivity: [entry, ...e.addedActivity],
         // Last contact only moves forward: logging an older call doesn't make it earlier.
         lastContact:
@@ -159,40 +245,40 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       }))
       return entry
     },
-    [edits.seq, partnerById],
+    [partnerById],
   )
 
   const assignModules = useCallback(
-    (partnerId: string, moduleIds: string[]) => {
+    (partnerId: string, moduleIds: string[], requestId?: string) => {
       const before = assignedModulesFor(partnerId)
       const added = moduleIds.filter((m) => !before.includes(m))
       const removed = before.filter((m) => !moduleIds.includes(m))
       const now = new Date().toISOString()
-      const entries: Activity[] = added.map((m, i) => ({
-        id: `${partnerId}-new-${edits.seq + 1 + i}`,
+      const entries: Activity[] = added.map((m) => ({
+        id: nextId(partnerId),
         partnerId,
         type: "training assigned",
         at: now,
         summary: `Assigned “${moduleById.get(m)?.title ?? m}” to their staff.`,
         loggedBy: currentUser.id,
         moduleId: m,
+        ...(requestId && { requestId }),
       }))
       // Assigning training isn't a contact, so last contact doesn't change.
       setEdits((e) => ({
         ...e,
-        seq: e.seq + entries.length,
         addedActivity: [...entries, ...e.addedActivity],
         assignments: { ...e.assignments, [partnerId]: [...before.filter((m) => moduleIds.includes(m)), ...added] },
       }))
       return { added, removed }
     },
-    [assignedModulesFor, edits.seq],
+    [assignedModulesFor],
   )
 
   const saveContact = useCallback(
     (partnerId: string, input: ContactInput) => {
       const list = contactsFor(partnerId)
-      const id = input.id ?? `${partnerId}-c-new-${edits.seq + 1}`
+      const id = input.id ?? nextId(`${partnerId}-c`)
       const saved: Contact = { ...input, id, partnerId }
       let next = input.id ? list.map((c) => (c.id === id ? saved : c)) : [...list, saved]
       // Exactly one primary: a new primary takes the label from the old one.
@@ -200,10 +286,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       if (!next.some((c) => c.primary)) next = next.map((c, i) => (i === 0 ? { ...c, primary: true } : c))
       // Primary first.
       next = [...next].sort((a, b) => Number(b.primary) - Number(a.primary))
-      setEdits((e) => ({ ...e, seq: e.seq + 1, contacts: { ...e.contacts, [partnerId]: next } }))
+      setEdits((e) => ({ ...e, contacts: { ...e.contacts, [partnerId]: next } }))
       return saved
     },
-    [contactsFor, edits.seq],
+    [contactsFor],
   )
 
   const value = useMemo<Crm>(
@@ -211,7 +297,11 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       partners,
       partnerById,
       requests,
+      requestById,
       setRequestStatus,
+      activityForRequest,
+      ticketForRequest,
+      createSupportTicket,
       contactsFor,
       activityFor,
       assignedModulesFor,
@@ -219,7 +309,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       assignModules,
       saveContact,
     }),
-    [partners, partnerById, requests, setRequestStatus, contactsFor, activityFor, assignedModulesFor, logActivity, assignModules, saveContact],
+    [partners, partnerById, requests, requestById, setRequestStatus, activityForRequest, ticketForRequest, createSupportTicket, contactsFor, activityFor, assignedModulesFor, logActivity, assignModules, saveContact],
   )
   return <CrmContext.Provider value={value}>{children}</CrmContext.Provider>
 }

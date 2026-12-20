@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Link, useParams } from "react-router-dom"
 import {
   ArrowLeft,
+  ClipboardCheck,
   CalendarDays,
   GraduationCap,
   History,
@@ -42,6 +43,7 @@ const ACTIVITY_ICON: Record<ActivityType, LucideIcon> = {
   meeting: Users,
   "training assigned": GraduationCap,
   event: CalendarDays,
+  "request update": ClipboardCheck,
 }
 
 const ACTIVITY_LABEL: Record<ActivityType, string> = {
@@ -50,6 +52,7 @@ const ACTIVITY_LABEL: Record<ActivityType, string> = {
   meeting: "Meeting",
   "training assigned": "Training assigned",
   event: "Event",
+  "request update": "Request update",
 }
 
 const PREFERS: Record<Contact["preferredMethod"], string> = {

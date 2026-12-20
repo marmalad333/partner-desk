@@ -61,6 +61,9 @@ function summaryFor(rng: Rng, type: ActivityType, p: Partner): { summary: string
       const m = pick(rng, trainingModules.filter((m) => m.tiers.includes(p.tier)))
       return { summary: `Assigned “${m.title}” to their staff.`, moduleId: m.id }
     }
+    case "request update":
+      // Not generated in seed data; only logged on screen.
+      return { summary: "Updated a request." }
   }
 }
 
