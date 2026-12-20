@@ -10,6 +10,7 @@ import Dashboard from "@/pages/Dashboard"
 import Partners from "@/pages/Partners"
 import Requests from "@/pages/Requests"
 import MapPage from "@/pages/MapPage"
+import Events from "@/pages/Events"
 import RequestView from "@/pages/RequestView"
 import PartnerProfilePage from "@/pages/PartnerProfilePage"
 import Placeholder from "@/pages/Placeholder"
@@ -20,6 +21,7 @@ const BUILT: Record<string, React.ReactNode> = {
   "/partners": <Partners />,
   "/requests": <Requests />,
   "/map": <MapPage />,
+  "/events": <Events />,
 }
 
 export default function App() {
