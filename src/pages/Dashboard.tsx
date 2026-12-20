@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { ArrowRight, GraduationCap, Hourglass, Inbox, MapPinOff } from "lucide-react"
-import { currentUser, partners, requests, type RequestStatus } from "@/data"
+import { currentUser, partners, type RequestStatus } from "@/data"
 import {
   coverageByRegion,
   formatRegionList,
@@ -11,8 +11,6 @@ import {
   regionsWithoutFullService,
   trainingByTier,
   requestSummary,
-  withStatus,
-  type StatusOverrides,
 } from "@/lib/dashboard"
 import CoverageChart from "@/pages/dashboard/CoverageChart"
 import TrainingProgress from "@/pages/dashboard/TrainingProgress"
@@ -51,23 +49,28 @@ function goTo(el: HTMLElement | null) {
 export default function Dashboard() {
   // "Now" is fixed for the life of the page so relative dates don't shift between renders.
   const [now] = useState(() => new Date())
-  // Partner details in the request panel include edits made on profiles (contact, last contact).
+  // Request statuses and partner details come from shared state, so edits made here or on a
+  // partner profile show up in both places.
   const crm = useCrm()
-  const [overrides, setOverrides] = useState<StatusOverrides>({})
   const [filter, setFilter] = useState<QueueFilter>("All")
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // ?request=r-007 opens that request's panel (links from partner profiles use this).
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    const id = searchParams.get("request")
+    return crm.requests.some((r) => r.id === id && r.status !== "Closed") ? id : null
+  })
   const requestsHeading = useRef<HTMLHeadingElement>(null)
   const coverageHeading = useRef<HTMLHeadingElement>(null)
   const trainingHeading = useRef<HTMLHeadingElement>(null)
   // The last request opened, so focus can go back to its row when the panel closes.
-  const lastOpenedId = useRef<string | null>(null)
+  const lastOpenedId = useRef<string | null>(selectedId)
 
   function openRequest(id: string) {
     lastOpenedId.current = id
     setSelectedId(id)
   }
 
-  const liveRequests = useMemo(() => withStatus(requests, overrides), [overrides])
+  const liveRequests = crm.requests
   const summary = useMemo(() => requestSummary(liveRequests, now), [liveRequests, now])
   const queue = useMemo(() => openQueue(liveRequests), [liveRequests])
 
@@ -75,7 +78,12 @@ export default function Dashboard() {
   const selectedPartner = selected ? (crm.partnerById.get(selected.partnerId) ?? null) : null
 
   function setStatus(id: string, status: RequestStatus) {
-    setOverrides((o) => ({ ...o, [id]: status }))
+    crm.setRequestStatus(id, status)
+  }
+
+  function closeRequest() {
+    setSelectedId(null)
+    if (searchParams.has("request")) setSearchParams({}, { replace: true })
   }
 
   function showRequests(f: QueueFilter) {
@@ -164,7 +172,7 @@ export default function Dashboard() {
       <RequestSheet
         request={selected}
         partner={selectedPartner}
-        onOpenChange={(open) => !open && setSelectedId(null)}
+        onOpenChange={(open) => !open && closeRequest()}
         onSetStatus={setStatus}
         onReturnFocus={() => {
           // The row may have left the current filter after a status change; fall back to the heading.

@@ -5,12 +5,16 @@ import {
   currentUser,
   moduleById,
   partners as basePartners,
+  requests as baseRequests,
   type Activity,
   type ActivityType,
   type Contact,
   type ContactMethod,
   type Partner,
+  type PartnerRequest,
+  type RequestStatus,
 } from "@/data"
+import { withStatus, type StatusOverrides } from "@/lib/dashboard"
 
 /**
  * Changes made in this session, laid over the shared data in src/data. The data itself is never
@@ -26,10 +30,12 @@ interface Edits {
   assignments: Record<string, string[]>
   /** Last contact, once it moves forward because of logged activity. */
   lastContact: Record<string, { at: string; method: ContactMethod }>
+  /** Request status changes. */
+  statuses: StatusOverrides
   seq: number
 }
 
-const EMPTY: Edits = { addedActivity: [], contacts: {}, assignments: {}, lastContact: {}, seq: 0 }
+const EMPTY: Edits = { addedActivity: [], contacts: {}, assignments: {}, lastContact: {}, statuses: {}, seq: 0 }
 
 /** Activity types a PRS can log by hand. "Training assigned" comes from assigning modules. */
 export const LOGGABLE_TYPES = ["call", "email", "meeting", "event"] as const satisfies readonly ActivityType[]
@@ -79,6 +85,8 @@ export type ContactInput = Omit<Contact, "id" | "partnerId"> & { id?: string }
 interface Crm {
   partners: Partner[]
   partnerById: Map<string, Partner>
+  requests: PartnerRequest[]
+  setRequestStatus: (requestId: string, status: RequestStatus) => void
   contactsFor: (partnerId: string) => Contact[]
   activityFor: (partnerId: string) => Activity[]
   assignedModulesFor: (partnerId: string) => string[]
@@ -123,6 +131,11 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     [edits.lastContact, edits.contacts],
   )
   const partnerById = useMemo(() => new Map(partners.map((p) => [p.id, p])), [partners])
+  const requests = useMemo(() => withStatus(baseRequests, edits.statuses), [edits.statuses])
+  const setRequestStatus = useCallback(
+    (id: string, status: RequestStatus) => setEdits((e) => ({ ...e, statuses: { ...e.statuses, [id]: status } })),
+    [],
+  )
 
   const logActivity = useCallback(
     (partnerId: string, input: NewActivity) => {
@@ -194,8 +207,19 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<Crm>(
-    () => ({ partners, partnerById, contactsFor, activityFor, assignedModulesFor, logActivity, assignModules, saveContact }),
-    [partners, partnerById, contactsFor, activityFor, assignedModulesFor, logActivity, assignModules, saveContact],
+    () => ({
+      partners,
+      partnerById,
+      requests,
+      setRequestStatus,
+      contactsFor,
+      activityFor,
+      assignedModulesFor,
+      logActivity,
+      assignModules,
+      saveContact,
+    }),
+    [partners, partnerById, requests, setRequestStatus, contactsFor, activityFor, assignedModulesFor, logActivity, assignModules, saveContact],
   )
   return <CrmContext.Provider value={value}>{children}</CrmContext.Provider>
 }

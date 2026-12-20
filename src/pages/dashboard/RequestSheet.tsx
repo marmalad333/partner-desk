@@ -13,7 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { formatDaysAgo } from "@/lib/partner-table"
+import { contactMethodPhrase, formatDaysAgo } from "@/lib/partner-table"
 
 const ACTIONS: { status: RequestStatus; label: string }[] = [
   { status: "In progress", label: "Mark in progress" },
@@ -124,7 +124,7 @@ export default function RequestSheet({ request, partner, onOpenChange, onSetStat
                   <dd>{partner.services.languages.join(", ")}</dd>
                   <dt className="text-muted-foreground">Last contact</dt>
                   <dd>
-                    {formatDaysAgo(daysSinceContact(partner, now))}, by {partner.lastContactMethod}
+                    {formatDaysAgo(daysSinceContact(partner, now))}, {contactMethodPhrase(partner.lastContactMethod)}
                   </dd>
                 </dl>
               </div>

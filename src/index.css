@@ -144,3 +144,26 @@
     @apply font-sans;
     }
 }
+/* Leaflet: the partner pin and focus ring use theme tokens. */
+@layer components {
+  .leaflet-container .partner-pin {
+    fill: var(--primary);
+    fill-opacity: 1;
+    stroke: var(--card);
+    stroke-width: 3;
+  }
+  .leaflet-container {
+    font-family: var(--font-sans);
+  }
+  /* A light, quiet basemap: only the tiles are filtered, never the pin or the controls. */
+  .partner-map .leaflet-tile-pane {
+    filter: grayscale(0.85) brightness(1.05) contrast(0.9);
+  }
+  .leaflet-container .leaflet-control-attribution a {
+    color: var(--link);
+  }
+  .leaflet-container:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -3px;
+  }
+}

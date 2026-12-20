@@ -37,7 +37,7 @@ export default function AppSidebar() {
               <SidebarMenu>
                 {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
                   <SidebarMenuItem key={path}>
-                    <SidebarMenuButton asChild isActive={pathname === path} className={activeMark}>
+                    <SidebarMenuButton asChild isActive={pathname === path || pathname.startsWith(`${path}/`)} className={activeMark}>
                       <NavLink to={path} onClick={() => setOpenMobile(false)}>
                         <Icon aria-hidden="true" />
                         <span>{label}</span>

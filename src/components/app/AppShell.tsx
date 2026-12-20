@@ -32,7 +32,8 @@ export default function AppShell() {
   const page = NAV_ITEMS.find((n) => n.path === pathname)
 
   useEffect(() => {
-    document.title = page ? `${page.label} · Partner Desk` : "Partner Desk"
+    // Pages below a nav item (like a partner profile) set their own title.
+    if (page) document.title = `${page.label} · Partner Desk`
   }, [page])
 
   return (

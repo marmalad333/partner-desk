@@ -3,6 +3,7 @@ import {
   TRAINING_STATUSES,
   daysSinceContact,
   openRequestCount,
+  type ContactMethod,
   type Partner,
   type Tier,
   type TrainingStatus,
@@ -119,4 +120,9 @@ export function matchesFilters(p: Partner, f: PartnerFilters): boolean {
     (!f.eventSpace || p.services.hasEventSpace) &&
     (!f.computers || p.services.hasComputers)
   )
+}
+
+/** "by call", "by email", "in person", "at a forum": how a last contact happened, as a phrase. */
+export function contactMethodPhrase(method: ContactMethod): string {
+  return method === "in person" ? "in person" : method === "forum" ? "at a forum" : `by ${method}`
 }

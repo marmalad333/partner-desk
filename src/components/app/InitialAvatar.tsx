@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 /** First letters of the first two words: "Huron Shore Family Center" → "HS". */
-export function initials(name: string) {
+function initials(name: string) {
   return name
     .split(/\s+/)
     .filter((w) => /^[A-Za-z]/.test(w))
@@ -11,7 +11,7 @@ export function initials(name: string) {
 }
 
 /** Decorative initials for a partner or person. The name is always shown next to it, so it's hidden from screen readers. */
-export default function InitialAvatar({ name, size = "sm" }: { name: string; size?: "sm" | "default" }) {
+export default function InitialAvatar({ name, size = "sm" }: { name: string; size?: "sm" | "default" | "lg" }) {
   return (
     <Avatar size={size} aria-hidden="true">
       <AvatarFallback className="bg-secondary font-medium text-secondary-foreground">

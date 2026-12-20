@@ -8,6 +8,7 @@ import Landing from "@/pages/Landing"
 import Before from "@/pages/Before"
 import Dashboard from "@/pages/Dashboard"
 import Partners from "@/pages/Partners"
+import PartnerProfilePage from "@/pages/PartnerProfilePage"
 import Placeholder from "@/pages/Placeholder"
 import NotFound from "@/pages/NotFound"
 
@@ -31,6 +32,7 @@ export default function App() {
                 element={BUILT[item.path] ?? <Placeholder item={item} />}
               />
             ))}
+            <Route path="/partners/:id" element={<PartnerProfilePage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
