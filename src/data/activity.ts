@@ -67,6 +67,9 @@ function summaryFor(rng: Rng, type: ActivityType, p: Partner): { summary: string
   }
 }
 
+export const assignedSummary = (who: string, moduleTitle: string, partnerName: string) =>
+  `${who} assigned “${moduleTitle}” to ${partnerName}.`
+
 const OLDER_TYPES = [
   ["call", 0.3],
   ["email", 0.3],
@@ -107,6 +110,15 @@ function build(): Activity[] {
   }
 
   all.push(...weekExtras())
+
+  // Entries the system writes name who did what: "Noemi Castellanos assigned “…” to Lotus Path …".
+  const staffName = new Map(prsStaff.map((s) => [s.id, s.name]))
+  const partnerName = new Map(partners.map((p) => [p.id, p.name]))
+  for (const a of all) {
+    if (a.type !== "training assigned") continue
+    const title = trainingModules.find((m) => m.id === a.moduleId)?.title
+    a.summary = assignedSummary(staffName.get(a.loggedBy)!, title!, partnerName.get(a.partnerId)!)
+  }
 
   // Newest first.
   return all.sort((a, b) => b.at.localeCompare(a.at))

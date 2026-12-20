@@ -21,7 +21,9 @@ import {
   type RequestStatus,
   type SupportTicket,
 } from "@/data"
+import { assignedSummary } from "@/data/activity"
 import { withStatus, type StatusOverrides } from "@/lib/dashboard"
+import { formatRequestId } from "@/lib/links"
 
 /**
  * Changes made in this session, laid over the shared data in src/data. The data itself is never
@@ -227,7 +229,11 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     (id: string, status: RequestStatus) => {
       const r = requestById.get(id)
       if (!r || r.status === status) return
-      const entry = requestUpdate(r.partnerId, id, `Request status: ${r.status} → ${status}.`)
+      const entry = requestUpdate(
+        r.partnerId,
+        id,
+        `${currentUser.name} moved ${formatRequestId(id)} from ${r.status} to ${status}.`,
+      )
       setEdits((e) => ({
         ...e,
         statuses: { ...e.statuses, [id]: status },
@@ -272,9 +278,13 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         requestUpdate(
           r.partnerId,
           requestId,
-          `Requested agency event support (${ticket.id}) with ${host.name} as host. Status: ${r.status} → Waiting on agency.`,
+          `${currentUser.name} requested agency event support (${ticket.id}) with ${host.name} as host. ${formatRequestId(requestId)} moved from ${r.status} to Waiting on agency.`,
         ),
-        requestUpdate(hostPartnerId, requestId, `Proposed as host for ${requester.name}'s event (${ticket.id}).`),
+        requestUpdate(
+          hostPartnerId,
+          requestId,
+          `${host.name} proposed as host for ${requester.name}'s event (${ticket.id}).`,
+        ),
       ]
       setEdits((e) => ({
         ...e,
@@ -324,7 +334,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         partnerId,
         type: "training assigned",
         at: now,
-        summary: `Assigned “${moduleById.get(m)?.title ?? m}” to their staff.`,
+        summary: assignedSummary(currentUser.name, moduleById.get(m)?.title ?? m, partnerById.get(partnerId)?.name ?? "the partner"),
         loggedBy: currentUser.id,
         moduleId: m,
         ...(requestId && { requestId }),
@@ -337,7 +347,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       }))
       return { added, removed }
     },
-    [assignedModulesFor],
+    [assignedModulesFor, partnerById],
   )
 
   const saveContact = useCallback(

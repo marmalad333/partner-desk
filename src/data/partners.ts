@@ -259,4 +259,39 @@ function build(): Partner[] {
   })
 }
 
-export const partners: Partner[] = build()
+// About how many people each Host partner's event space holds. Kept apart from SEEDS so the
+// random draws above don't change. Every Host with event space has one.
+const HOST_CAPACITY: Record<string, number> = {
+  "Quarry Pond Area Chamber of Commerce": 40,
+  "Lakeview Business Association": 90,
+  "Old Town Merchants & Chamber": 60,
+  "Cobblestone District Chamber": 75,
+  "Northwoods Commerce Council": 50,
+  "Ridgeline Small Business Chamber": 45,
+  "Hawthorne Branch Library": 60,
+  "Fieldstone Library & Learning Lab": 40,
+  "Bayside Commons Event Hall": 250,
+  "Hollyhock Lane Parish Hall": 120,
+  "First Light Community Church Hall": 150,
+  "Summit Street Rec Center": 200,
+  "Lakeland Grange Hall": 100,
+  "Kingfisher Community Room": 30,
+  "Northern Pines Fairgrounds Hall": 400,
+  "Tri-Corner Library Annex": 35,
+  "Union Station Arts & Event Space": 220,
+  "Wrenfield Senior Center Hall": 80,
+  "Marigold Street Community Hall": 180,
+  "Hilltop Lodge Community Room": 70,
+}
+
+function withCapacity(list: Partner[]): Partner[] {
+  for (const p of list) {
+    const capacity = HOST_CAPACITY[p.name]
+    const needsOne = p.tier === "Host" && p.services.hasEventSpace
+    if (needsOne !== (capacity !== undefined)) throw new Error(`Capacity mismatch: ${p.name}`)
+    if (capacity !== undefined) p.services.capacity = capacity
+  }
+  return list
+}
+
+export const partners: Partner[] = withCapacity(build())

@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, History, Phone } from "lucide-react"
 import { calendarDaysBetween } from "@/data/dates"
 import ActivityTimeline from "@/components/app/ActivityTimeline"
 import { Button } from "@/components/ui/button"
+import { formatRequestId } from "@/lib/links"
 import { formatDaysAgo } from "@/lib/partner-table"
 import { ProfileCard } from "@/pages/partners/PartnerProfile"
 import LogActivityPanel from "@/pages/partners/actions/LogActivityPanel"
@@ -92,7 +93,7 @@ export default function RequestView() {
             <span className="text-muted-foreground">
               {" "}
               · Submitted <time dateTime={request.submittedAt}>{fullDate.format(submitted)}</time> (
-              {formatDaysAgo(calendarDaysBetween(submitted, now)).toLowerCase()}) · {request.id}
+              {formatDaysAgo(calendarDaysBetween(submitted, now)).toLowerCase()}) · {formatRequestId(request.id)}
             </span>
           </p>
         </div>

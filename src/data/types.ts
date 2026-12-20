@@ -26,6 +26,8 @@ export interface PartnerServices {
   hasEventSpace: boolean
   hasComputers: boolean
   languages: string[]
+  /** About how many people their event space holds. Set on Host partners with event space. */
+  capacity?: number
 }
 
 export interface Partner {

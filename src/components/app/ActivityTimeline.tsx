@@ -18,6 +18,8 @@ const ACTIVITY_ICON: Record<ActivityType, LucideIcon> = {
   "request update": ClipboardCheck,
 }
 
+const HAND_LOGGED = new Set<ActivityType>(["call", "email", "meeting", "event"])
+
 const ACTIVITY_LABEL: Record<ActivityType, string> = {
   call: "Call",
   email: "Email",
@@ -66,7 +68,12 @@ export default function ActivityTimeline({
             </div>
             <div className={`flex min-w-0 flex-col gap-0.5 ${last ? "" : "pb-4"}`}>
               <p className="flex flex-wrap gap-x-2 tabular-nums">
-                <span className="font-medium">{ACTIVITY_LABEL[a.type]}</span>
+                <span className="font-medium">
+                  {ACTIVITY_LABEL[a.type]}
+                  {/* Hand-logged notes are in the PRS's own words, so say who wrote them here. System
+                      entries (training, request updates) already name who did what in the text. */}
+                  {HAND_LOGGED.has(a.type) && ` by ${staffById.get(a.loggedBy)?.name ?? "Unknown"}`}
+                </span>
                 <time dateTime={a.at} className="text-muted-foreground">
                   {fullDate.format(at)} · {formatDaysAgo(calendarDaysBetween(at, now)).toLowerCase()}
                 </time>
@@ -84,7 +91,6 @@ export default function ActivityTimeline({
                   </Link>
                 </p>
               )}
-              <p className="text-muted-foreground">Logged by {staffById.get(a.loggedBy)?.name ?? "Unknown"}</p>
             </div>
           </li>
         )
